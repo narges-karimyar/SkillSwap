@@ -8,8 +8,6 @@ import Footer from "../../shared/Footer";
 export default function Home() {
   return (
     <>
-      <Navbar />
-
       <main className="px-4 sm:px-8 mt-8">
         {/* first section */}
         <section
@@ -266,10 +264,7 @@ export default function Home() {
             No payments. No limits. Just knowledge shared.
           </p>
         </section>
-
       </main>
-
-      <Footer />
     </>
   );
 }

@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[45px] border-[#777CF0]/40" />
         <div className="absolute bottom-[-100px] right-[30%] h-56 w-56 rounded-full bg-[#D75C9A] opacity-90" />
 
-        <div className="relative z-10">
+        <div className="relative z-10 mx-auto max-w-7xl">
           {/* Call to action */}
           <div className="mb-16 max-w-2xl">
             <span className="mb-6 inline-block rounded-full bg-white/15 px-4 py-2 text-sm">
@@ -128,7 +128,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="flex w-full flex-col items-center justify-between gap-4 px-6 pt-7 text-sm text-[#77736D] sm:flex-row sm:px-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-6 pt-7 text-sm text-[#77736D] sm:flex-row sm:px-10">
         <p>© 2026 SkillSwap. All rights reserved.</p>
         <p>Made for better communities.</p>
       </div>

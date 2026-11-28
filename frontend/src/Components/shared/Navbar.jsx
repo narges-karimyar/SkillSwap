@@ -6,8 +6,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const links = [
-    { name: " Home", href: "/discover" },
-    { name: "ExploreSkills", href: "/how-it-works" },
+    { name: " Home", href: "/" },
+    { name: "Explore skills", href: "/ExploreSkills" },
     { name: "FindPeople.", href: "/community" },
   ];
 
