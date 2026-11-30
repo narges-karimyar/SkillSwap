@@ -6,6 +6,8 @@ import ExploreSkills from "./Components/Pages/ExploreSkills/ExploreSkills";
 import FindPeople from "./Components/Pages/FindPeople/FindPeople";
 import Login from "./Components/Pages/Auth/Login";
 import Register from "./Components/Pages/Auth/Register";
+import ExchangeDetails from "./Components/Pages/ExchangeDetails/ExchangeDetails";
+import ProfileDashboard from "./Components/shared/Profildashbord";
 
 function SiteLayout() {
   return (
@@ -19,13 +21,15 @@ function SiteLayout() {
 
 function App() {
   return (
+    // <ProfileDashboard />
     <BrowserRouter>
       <Routes>
         <Route element={<SiteLayout />}>
           <Route path="/" element={<Home />} />
-          <Route path="/discover" element={<ExploreSkills />} />
           <Route path="/ExploreSkills" element={<ExploreSkills />} />
+          <Route path="/exchanges/:id" element={<ExchangeDetails />} />
           <Route path="/community" element={<FindPeople />} />
+          <Route path="/profile" element={<ProfileDashboard />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Register />} />

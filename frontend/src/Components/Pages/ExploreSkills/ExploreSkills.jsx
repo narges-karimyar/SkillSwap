@@ -1,98 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  Code2,
-  Compass,
-  Languages,
-  Palette,
-  Search,
-  Sparkles,
-  Users,
-} from "lucide-react";
-import Navbar from "../../shared/Navbar";
-import Footer from "../../shared/Footer";
-
-const skills = [
-  {
-    name: "UI / UX Design",
-    category: "Design",
-    level: "Intermediate",
-    exchange: "JavaScript",
-    description:
-      "Learn to turn ideas into clear, polished interfaces and thoughtful user journeys.",
-    icon: Palette,
-    color: "bg-rose-50 text-rose-600",
-    initials: "AM",
-    person: "Ava M.",
-    rating: "4.9",
-  },
-  {
-    name: "JavaScript",
-    category: "Technology",
-    level: "Beginner friendly",
-    exchange: "Spanish",
-    description:
-      "Build a strong foundation in JavaScript with small, practical projects.",
-    icon: Code2,
-    color: "bg-indigo-50 text-indigo-600",
-    initials: "JL",
-    person: "Jordan L.",
-    rating: "5.0",
-  },
-  {
-    name: "Conversational Spanish",
-    category: "Languages",
-    level: "All levels",
-    exchange: "Photography",
-    description:
-      "Practice everyday Spanish in relaxed conversations at your own pace.",
-    icon: Languages,
-    color: "bg-amber-50 text-amber-600",
-    initials: "MC",
-    person: "Mateo C.",
-    rating: "4.8",
-  },
-  {
-    name: "Photography",
-    category: "Creative",
-    level: "Beginner friendly",
-    exchange: "Public speaking",
-    description:
-      "Get comfortable with your camera, composition, and natural light.",
-    icon: Compass,
-    color: "bg-teal-50 text-teal-600",
-    initials: "SK",
-    person: "Sam K.",
-    rating: "4.9",
-  },
-  {
-    name: "Public Speaking",
-    category: "Personal growth",
-    level: "All levels",
-    exchange: "UI / UX Design",
-    description:
-      "Practice speaking with confidence and make your ideas easy to follow.",
-    icon: Users,
-    color: "bg-violet-50 text-violet-600",
-    initials: "RP",
-    person: "Riley P.",
-    rating: "4.7",
-  },
-  {
-    name: "Creative Writing",
-    category: "Creative",
-    level: "Intermediate",
-    exchange: "Python",
-    description:
-      "Find your voice, shape a story, and build a writing habit that sticks.",
-    icon: BookOpen,
-    color: "bg-sky-50 text-sky-600",
-    initials: "NT",
-    person: "Noah T.",
-    rating: "5.0",
-  },
-];
+import { Link } from "react-router-dom";
+import { ArrowRight, Search, Sparkles } from "lucide-react";
+import { exchanges } from "../../../data/exchanges";
 
 const categories = [
   "All skills",
@@ -107,11 +16,11 @@ export default function ExploreSkills() {
   const [category, setCategory] = useState("All skills");
   const filteredSkills = useMemo(
     () =>
-      skills.filter((skill) => {
+      exchanges.filter((skill) => {
         const matchesCategory =
           category === "All skills" || skill.category === category;
         const searchable =
-          `${skill.name} ${skill.category} ${skill.description} ${skill.exchange}`.toLowerCase();
+          `${skill.name} ${skill.category} ${skill.description} ${skill.learningSkill}`.toLowerCase();
         return (
           matchesCategory && searchable.includes(query.trim().toLowerCase())
         );
@@ -209,58 +118,63 @@ export default function ExploreSkills() {
                   const Icon = skill.icon;
                   return (
                     <article
-                      key={skill.name}
-                      className="group flex flex-col rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#454CE5]/20 hover:shadow-xl"
+                      key={skill.id}
+                      className="group flex flex-col rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#454CE5]/20 hover:shadow-xl"
                     >
-                      <div className="flex items-start justify-between">
-                        <span
-                          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${skill.color}`}
-                        >
-                          <Icon size={22} />
-                        </span>
-                        <span className="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-500">
-                          {skill.level}
-                        </span>
-                      </div>
-                      <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-[#454CE5]">
-                        {skill.category}
-                      </p>
-                      <h3 className="mt-1 text-xl font-bold text-gray-900">
-                        {skill.name}
-                      </h3>
-                      <p className="mt-3 min-h-14 text-sm leading-6 text-gray-500">
-                        {skill.description}
-                      </p>
-                      <div className="mt-5 rounded-2xl bg-[#F7F7FF] px-4 py-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                          Hoping to learn
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-gray-700">
-                          {skill.exchange}
-                        </p>
-                      </div>
-                      <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-5">
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FCEAD9] text-xs font-bold text-[#9D5720]">
-                            {skill.initials}
+                      <Link
+                        to={`/exchanges/${skill.id}`}
+                        aria-label={`View ${skill.name} exchange with ${skill.person}`}
+                        className="flex h-full flex-col p-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#454CE5]"
+                      >
+                        <div className="flex items-start justify-between">
+                          <span
+                            className={`flex h-12 w-12 items-center justify-center rounded-2xl ${skill.color}`}
+                          >
+                            <Icon size={22} />
                           </span>
-                          <div>
-                            <p className="text-sm font-semibold text-gray-800">
-                              {skill.person}
-                            </p>
-                            <p className="text-xs text-gray-400">
-                              ★ {skill.rating} community rating
-                            </p>
-                          </div>
+                          <span className="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-500">
+                            {skill.teachingLevel}
+                          </span>
                         </div>
-                        <button
-                          type="button"
-                          aria-label={`View ${skill.name} skill`}
-                          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#454CE5]/5 text-[#454CE5] transition group-hover:bg-[#454CE5] group-hover:text-white"
-                        >
-                          <ArrowRight size={18} />
-                        </button>
-                      </div>
+                        <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-[#454CE5]">
+                          {skill.category}
+                        </p>
+                        <h3 className="mt-1 text-xl font-bold text-gray-900">
+                          {skill.name}
+                        </h3>
+                        <p className="mt-3 min-h-14 text-sm leading-6 text-gray-500">
+                          {skill.description}
+                        </p>
+                        <div className="mt-5 rounded-2xl bg-[#F7F7FF] px-4 py-3">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                            Hoping to learn
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-gray-700">
+                            {skill.learningSkill}
+                          </p>
+                        </div>
+                        <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-5">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FCEAD9] text-xs font-bold text-[#9D5720]">
+                              {skill.initials}
+                            </span>
+                            <div>
+                              <p className="text-sm font-semibold text-gray-800">
+                                {skill.person}
+                              </p>
+                              <p className="text-xs text-gray-400">
+                                ★ {skill.rating} community rating
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#454CE5]/5 text-[#454CE5] transition group-hover:bg-[#454CE5] group-hover:text-white"
+                          >
+                            <ArrowRight size={18} />
+                          </span>
+                        </div>
+                      </Link>
                     </article>
                   );
                 })}

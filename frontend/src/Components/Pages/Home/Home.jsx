@@ -1,10 +1,16 @@
 import React from "react";
-import Navbar from "../../shared/Navbar";
 import image from "../../../assets/Images/hero.png";
 import second from "../../../assets/Images/secondsectiom.png";
 import TypingAnimation from "../../UI/TypingAnimation";
-import Footer from "../../shared/Footer";
-
+import {
+  Mic,
+  Computer,
+  BookOpen,
+  Sparkle,
+  ExternalLink,
+  Heart,
+} from "lucide-react";
+import { Link } from "react-router-dom";
 export default function Home() {
   return (
     <>
@@ -121,7 +127,7 @@ export default function Home() {
                 title: "Create your profile",
                 description:
                   "Join the community and introduce yourself. Let others know who you are and what you're passionate about.",
-                icon: "✦",
+                icon: <Sparkle size={24} />,
                 color: "bg-[#EEF0FF] text-[#454CE5]",
               },
               {
@@ -129,7 +135,7 @@ export default function Home() {
                 title: "Share your skills",
                 description:
                   "Add the skills you can teach and the things you would love to learn. Every skill has value.",
-                icon: "↗",
+                icon: <ExternalLink size={24} />,
                 color: "bg-[#FCEAF4] text-[#D75C9A]",
               },
               {
@@ -137,7 +143,7 @@ export default function Home() {
                 title: "Find your match",
                 description:
                   "Discover people with matching goals, send an exchange request, and start learning together.",
-                icon: "♡",
+                icon: <Heart size={24} />,
                 color: "bg-[#E8F7F4] text-[#199B83]",
               },
             ].map((step) => (
@@ -210,21 +216,21 @@ export default function Home() {
                 title: "Voice messages",
                 description:
                   "Exchange voice notes, practice speaking, explain ideas, and share feedback anytime.",
-                icon: "🎙️",
+                icon: <Mic size={24} />,
                 tag: "Flexible learning",
               },
               {
                 title: "Online meetings",
                 description:
                   "Meet face to face for live lessons, meaningful conversations, and interactive practice.",
-                icon: "💻",
+                icon: <Computer size={24} />,
                 tag: "Learn together",
               },
               {
                 title: "Learning materials",
                 description:
                   "Share helpful notes, links, exercises, and resources to keep learning moving forward.",
-                icon: "📚",
+                icon: <BookOpen size={24} />,
                 tag: "Share knowledge",
               },
             ].map((item) => (
@@ -250,12 +256,14 @@ export default function Home() {
                   {item.description}
                 </p>
 
-                <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-[#F4A35F]">
-                  <span>Learn together</span>
-                  <span className="transition-transform duration-300 group-hover:translate-x-2">
-                    →
-                  </span>
-                </div>
+                <Link to="/ExploreSkills">
+                  <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-[#F4A35F]">
+                    <span>Learn together</span>
+                    <span className="transition-transform duration-300 group-hover:translate-x-2">
+                      →
+                    </span>
+                  </div>
+                </Link>
               </article>
             ))}
           </div>

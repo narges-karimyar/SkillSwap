@@ -1,11 +1,42 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { loginUser } from "../../../api/auth";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setErrorMessage("");
+    setIsSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      const result = await loginUser({
+        email: formData.get("email"),
+        password: formData.get("password"),
+      });
+
+      const rememberMe = formData.get("remember") === "on";
+      const storage = rememberMe ? localStorage : sessionStorage;
+      localStorage.removeItem("skillswapToken");
+      localStorage.removeItem("skillswapUser");
+      sessionStorage.removeItem("skillswapToken");
+      sessionStorage.removeItem("skillswapUser");
+      storage.setItem("skillswapToken", result.token);
+      storage.setItem("skillswapUser", JSON.stringify(result.user));
+      window.dispatchEvent(new Event("skillswap-auth-changed"));
+      navigate("/ExploreSkills", { replace: true });
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -28,6 +59,9 @@ export default function Login() {
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Log in to your account</h2>
             <p className="mt-3 text-sm leading-6 text-gray-500">Welcome back! Enter your details to continue.</p>
 
+            {location.state?.message && <p role="status" className="mt-5 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">{location.state.message}</p>}
+            {errorMessage && <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p>}
+
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
               <div>
                 <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700">Email address</label>
@@ -48,7 +82,7 @@ export default function Login() {
 
               <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-600"><input type="checkbox" name="remember" className="h-4 w-4 rounded border-gray-300 accent-[#454CE5]" />Remember me</label>
 
-              <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#454CE5] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-[#373EC9]">Log in <ArrowRight size={17} /></button>
+              <button type="submit" disabled={isSubmitting} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#454CE5] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-[#373EC9] disabled:cursor-not-allowed disabled:opacity-60">{isSubmitting ? "Logging in…" : "Log in"} {!isSubmitting && <ArrowRight size={17} />}</button>
             </form>
 
             <p className="mt-7 text-center text-sm text-gray-500">New to SkillSwap? <a href="/signup" className="font-bold text-[#454CE5] hover:underline">Create an account</a></p>

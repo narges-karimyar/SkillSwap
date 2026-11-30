@@ -1,11 +1,35 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Sparkles, UserRound } from "lucide-react";
+import { registerUser } from "../../../api/auth";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setErrorMessage("");
+    setIsSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+    try {
+      await registerUser({
+        name: formData.get("name"),
+        email: formData.get("email"),
+        password: formData.get("password"),
+      });
+      navigate("/login", {
+        replace: true,
+        state: { message: "Account created successfully. Please log in." },
+      });
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -27,6 +51,8 @@ export default function Register() {
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#454CE5]">SkillSwap</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Create your account</h2>
             <p className="mt-3 text-sm leading-6 text-gray-500">Join the community and start exchanging skills.</p>
+
+            {errorMessage && <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p>}
 
             <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
               <div>
@@ -57,7 +83,7 @@ export default function Register() {
 
               <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-gray-500"><input type="checkbox" name="terms" required className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-[#454CE5]" />I agree to the community guidelines and terms of service.</label>
 
-              <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#454CE5] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-[#373EC9]">Create account <ArrowRight size={17} /></button>
+              <button type="submit" disabled={isSubmitting} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#454CE5] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-[#373EC9] disabled:cursor-not-allowed disabled:opacity-60">{isSubmitting ? "Creating account…" : "Create account"} {!isSubmitting && <ArrowRight size={17} />}</button>
             </form>
 
             <p className="mt-6 text-center text-sm text-gray-500">Already have an account? <a href="/login" className="font-bold text-[#454CE5] hover:underline">Log in</a></p>
