@@ -8,6 +8,7 @@ import Login from "./Components/Pages/Auth/Login";
 import Register from "./Components/Pages/Auth/Register";
 import ExchangeDetails from "./Components/Pages/ExchangeDetails/ExchangeDetails";
 import ProfileDashboard from "./Components/shared/Profildashbord";
+import HowItWorks from "./Components/Pages/HowItWorks/HowItWorks";
 
 function SiteLayout() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Route path="/ExploreSkills" element={<ExploreSkills />} />
           <Route path="/exchanges/:id" element={<ExchangeDetails />} />
           <Route path="/community" element={<FindPeople />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/profile" element={<ProfileDashboard />} />
         </Route>
         <Route path="/login" element={<Login />} />

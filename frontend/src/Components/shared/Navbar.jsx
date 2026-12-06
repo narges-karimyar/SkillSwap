@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import logo from "../../assets/Images/logo.png";
 import { Menu, X, UserRound, LogOut, ChevronDown } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -11,6 +12,7 @@ export default function Navbar() {
 
   const links = [
     { name: "Home", href: "/" },
+    { name: "How It Works", href: "/how-it-works" },
     { name: "Explore skills", href: "/ExploreSkills" },
     { name: "Find People", href: "/community" },
   ];
@@ -57,8 +59,15 @@ export default function Navbar() {
   return (
     <nav className="bg-[#454CE5] px-6 sm:px-10 py-5 relative z-50">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link to="/" className="text-2xl font-bold tracking-tight text-white">
-          SkillSwap<span className="text-[#F4A35F]">.</span>
+        <Link to="/">
+          <span className="flex">
+            <img src={logo} alt="logo" className="h-[50px] w-[55px]" />{" "}
+            <h1 className="text-2xl font-bold tracking-tight text-white mt-3">
+              {" "}
+              SkillSwap
+              <span className="text-[#F4A35F]">.</span>
+            </h1>
+          </span>
         </Link>
 
         <div className="hidden lg:flex items-center gap-9">

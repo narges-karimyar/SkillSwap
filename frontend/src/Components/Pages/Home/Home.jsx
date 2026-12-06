@@ -2,6 +2,8 @@ import React from "react";
 import image from "../../../assets/Images/hero.png";
 import second from "../../../assets/Images/secondsectiom.png";
 import TypingAnimation from "../../UI/TypingAnimation";
+import SkillCatalog from "../../UI/SkillCatalog";
+import { ArrowRight, Search, Sparkles } from "lucide-react";
 import {
   Mic,
   Computer,
@@ -38,9 +40,12 @@ export default function Home() {
               community.
             </p>
 
-            <button className="mt-8 bg-[#434CE8] hover:bg-[#8F97E3] text-white px-8 py-4 rounded-full transition duration-300">
-              Explore Skills →
-            </button>
+            <Link to="/signup">
+              {" "}
+              <button className="mt-8 bg-[#434CE8] hover:bg-[#8F97E3] text-white px-8 py-4 rounded-full transition duration-300">
+                Join Us →
+              </button>
+            </Link>
           </div>
         </section>
         {/* second sction */}
@@ -267,10 +272,30 @@ export default function Home() {
               </article>
             ))}
           </div>
+        </section>
+        {/* 6 section: */}
+        <section>
+          <SkillCatalog />
+        </section>
 
-          <p className="relative z-10 mt-12 text-center text-sm text-black">
-            No payments. No limits. Just knowledge shared.
-          </p>
+        <section className="mt-14 flex flex-col items-start justify-between gap-5 rounded-3xl bg-[#FFF4EA] p-7 sm:flex-row sm:items-center sm:p-10">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#C36B29]">
+              Have something to share?
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold text-gray-900">
+              Your next exchange starts with you.
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-gray-600">
+              Add your skills and find someone who can help you grow.
+            </p>
+          </div>
+          <a
+            href="/signup"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#454CE5] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#373EC9]"
+          >
+            Join SkillSwap <ArrowRight size={17} />
+          </a>
         </section>
       </main>
     </>
