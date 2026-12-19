@@ -31,10 +31,11 @@ function App() {
           <Route path="/exchanges/:id" element={<ExchangeDetails />} />
           <Route path="/community" element={<FindPeople />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/profile" element={<ProfileDashboard />} />
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Register />} />
+
+        <Route path="/profile/*" element={<ProfileDashboard />} />
       </Routes>
     </BrowserRouter>
   );

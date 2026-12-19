@@ -1,0 +1,3 @@
+import { BriefcaseBusiness } from "lucide-react";
+import ProfilePageFrame, { EmptyProfileState } from "./ProfilePageFrame";
+export default function ExperiencePage({ items = [] }) { return <ProfilePageFrame title="Experience" description="Work, volunteer, and other relevant experience." icon={BriefcaseBusiness}>{items.length ? <ul className="space-y-3">{items.map((item, index) => <li key={`${item.role}-${index}`} className="rounded-xl bg-[#F7F7FF] p-4"><p className="font-semibold text-[#29264A]">{item.role}</p>{item.place && <p className="mt-1 text-sm text-[#72758C]">{item.place}</p>}</li>)}</ul> : <EmptyProfileState>No experience added yet.</EmptyProfileState>}</ProfilePageFrame>; }

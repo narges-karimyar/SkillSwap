@@ -1,0 +1,4 @@
+import { BookOpen } from "lucide-react";
+import ProfilePageFrame from "./ProfilePageFrame";
+function Group({ title, items, tone }) { return <section className="rounded-xl border border-[#E3E5F2] p-5"><h2 className="font-bold text-[#29264A]">{title}</h2>{items.length ? <div className="mt-4 flex flex-wrap gap-2">{items.map((skill) => <span key={skill} className={`rounded-full px-3 py-2 text-sm font-medium ${tone}`}>{skill}</span>)}</div> : <p className="mt-4 text-sm text-[#72758C]">No skills added yet.</p>}</section>; }
+export default function SkillCatalogPage({ skillsKnown = [], skillsToLearn = [] }) { return <ProfilePageFrame title="Skill Catalog" description="Your teaching and learning skills." icon={BookOpen}><div className="grid gap-5 md:grid-cols-2"><Group title="Skills I Teach" items={skillsKnown} tone="bg-[#E8F7F4] text-[#168A76]" /><Group title="Skills I Want to Learn" items={skillsToLearn} tone="bg-[#EEF0FF] text-[#454CE5]" /></div></ProfilePageFrame>; }

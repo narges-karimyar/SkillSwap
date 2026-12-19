@@ -1,0 +1,23 @@
+import { Router } from "express";
+import { archiveCourse, createCourse, deleteCourse, getCourse, getCourseContent, listAssignmentSubmissions, listCategories, listCourseMessages, listCourseReviews, listCourses, listMyCourses, listQuizAttempts, publishCourse, reviewAssignmentSubmission, sendCourseMessage, submitAssignment, submitQuizAttempt, updateCourse } from "../Controllers/courseController.js";
+import { optionalAuth, protect, requirePro } from "../middleware/auth.js";
+
+const router = Router();
+router.get("/categories", listCategories);
+router.get("/mine", protect, requirePro, listMyCourses);
+router.get("/:id/reviews", listCourseReviews);
+router.get("/:id/messages", protect, listCourseMessages);
+router.post("/:id/messages", protect, sendCourseMessage);
+router.get("/:id/quizzes/:quizId/attempts", protect, listQuizAttempts);
+router.post("/:id/quizzes/:quizId/attempts", protect, submitQuizAttempt);
+router.post("/:id/assignments/:assignmentId/submissions", protect, submitAssignment);
+router.get("/:id/assignments/:assignmentId/submissions", protect, requirePro, listAssignmentSubmissions);
+router.patch("/:id/assignments/:assignmentId/submissions/:submissionId", protect, requirePro, reviewAssignmentSubmission);
+router.post("/", protect, requirePro, createCourse);
+router.get("/:slug", optionalAuth, getCourse);
+router.patch("/:id", protect, requirePro, updateCourse);
+router.delete("/:id", protect, requirePro, deleteCourse);
+router.patch("/:id/publish", protect, requirePro, publishCourse);
+router.get("/:id/content", protect, getCourseContent);
+router.get("/", listCourses);
+export default router;

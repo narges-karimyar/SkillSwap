@@ -1,371 +1,664 @@
-import React from "react";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import DashboardPage from "../ProfilePages/DashboardPage";
+import MyMatchesPage from "../ProfilePages/MyMatchesPage";
+import FindPartnerPage from "../ProfilePages/FindPartnerPage";
+import SwapRequestsPage from "../ProfilePages/SwapRequestsPage";
+import MessagesPage from "../ProfilePages/MessagesPage";
+import CallLogsPage from "../ProfilePages/CallLogsPage";
+import SkillCatalogPage from "../ProfilePages/SkillCatalogPage";
+import ExperiencePage from "../ProfilePages/ExperiencePage";
+import PortfolioPage from "../ProfilePages/PortfolioPage";
+import NotificationsPage from "../ProfilePages/NotificationsPage";
+import ReviewsPage from "../ProfilePages/ReviewsPage";
+import SettingsPage from "../ProfilePages/SettingsPage";
+import {
+  Bell,
+  BookOpen,
+  BriefcaseBusiness,
+  Camera,
+  Check,
+  FolderOpen,
+  LayoutDashboard,
+  Menu,
+  MessageCircle,
+  Pencil,
+  Phone,
+  Plus,
+  Repeat2,
+  Search,
+  Settings,
+  Star,
+  UsersRound,
+  X,
+} from "lucide-react";
+
+const navigationItems = [
+  { label: "Dashboard", href: "/profile", icon: LayoutDashboard },
+  { label: "My Matches", href: "/profile/matches", icon: UsersRound },
+  { label: "Find Partner", href: "/profile/find-partner", icon: Search },
+  { label: "Swap Requests", href: "/profile/swap-requests", icon: Repeat2 },
+  { label: "Messages", href: "/profile/messages", icon: MessageCircle },
+  { label: "Call Logs", href: "/profile/call-logs", icon: Phone },
+  { label: "Skill Catalog", href: "/profile/skill-catalog", icon: BookOpen },
+  { label: "Experience", href: "/profile/experience", icon: BriefcaseBusiness },
+  { label: "Portfolio", href: "/profile/portfolio", icon: FolderOpen },
+  { label: "Notifications", href: "/profile/notifications", icon: Bell },
+  { label: "Reviews", href: "/profile/reviews", icon: Star },
+  { label: "Settings", href: "/profile/settings", icon: Settings },
+];
 
 export default function ProfileDashboard() {
-  const skills = [
-    { name: "UI/UX Design", level: "Advanced", color: "#434CE8" },
-    { name: "React Development", level: "Intermediate", color: "#D54D96" },
-    { name: "Photography", level: "Beginner", color: "#E75741" },
-  ];
+  const [user, setUser] = useState(null);
+  const [profileImage, setProfileImage] = useState("");
+  const [imageLoadedFor, setImageLoadedFor] = useState(null);
+  const [skillsKnown, setSkillsKnown] = useState([]);
+  const [skillsToLearn, setSkillsToLearn] = useState([]);
+  const [knownInput, setKnownInput] = useState("");
+  const [learnInput, setLearnInput] = useState("");
+  const [editingKnown, setEditingKnown] = useState(false);
+  const [editingToLearn, setEditingToLearn] = useState(false);
+  const [experience, setExperience] = useState([]);
+  const [portfolio, setPortfolio] = useState([]);
+  const [experienceRole, setExperienceRole] = useState("");
+  const [experiencePlace, setExperiencePlace] = useState("");
+  const [portfolioTitle, setPortfolioTitle] = useState("");
+  const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [editingExperience, setEditingExperience] = useState(false);
+  const [editingPortfolio, setEditingPortfolio] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [skillsLoadedFor, setSkillsLoadedFor] = useState(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const profileEditSnapshot = useRef(null);
+  const location = useLocation();
+  const currentPath = location.pathname.replace(/\/+$/, "") || "/";
+  const activeItem = navigationItems.find((item) => item.href === currentPath) || navigationItems[0];
 
-  const activities = [
-    {
-      title: "Completed a skill exchange",
-      detail: "UI Design with Sarah",
-      date: "Today",
-      color: "#434CE8",
-    },
-    {
-      title: "Added a new skill",
-      detail: "React Development",
-      date: "Yesterday",
-      color: "#D54D96",
-    },
-    {
-      title: "Received a new review",
-      detail: "From Michael Anderson",
-      date: "2 days ago",
-      color: "#E75741",
-    },
-  ];
+  useEffect(() => {
+    function loadProfile() {
+      const savedUser =
+        localStorage.getItem("skillswapUser") ||
+        sessionStorage.getItem("skillswapUser");
+      setUser(savedUser ? JSON.parse(savedUser) : null);
+    }
+
+    loadProfile();
+    window.addEventListener("skillswap-auth-changed", loadProfile);
+    return () =>
+      window.removeEventListener("skillswap-auth-changed", loadProfile);
+  }, []);
+
+  const userKey = user?.id || user?.email || user?.name || "guest";
+
+  useEffect(() => {
+    try {
+      const savedSkills = JSON.parse(
+        localStorage.getItem(`skillswapProfileSkills:${userKey}`) || "{}",
+      );
+      setSkillsKnown(Array.isArray(savedSkills.known) ? savedSkills.known : []);
+      setSkillsToLearn(
+        Array.isArray(savedSkills.toLearn) ? savedSkills.toLearn : [],
+      );
+      setExperience(
+        Array.isArray(savedSkills.experience) ? savedSkills.experience : [],
+      );
+      setPortfolio(
+        Array.isArray(savedSkills.portfolio) ? savedSkills.portfolio : [],
+      );
+    } catch {
+      setSkillsKnown([]);
+      setSkillsToLearn([]);
+      setExperience([]);
+      setPortfolio([]);
+    }
+    setSkillsLoadedFor(userKey);
+  }, [userKey]);
+
+  useEffect(() => {
+    try {
+      setProfileImage(localStorage.getItem(`skillswapProfileImage:${userKey}`) || "");
+    } catch {
+      setProfileImage("");
+    }
+    setImageLoadedFor(userKey);
+  }, [userKey]);
+
+  useEffect(() => {
+    if (imageLoadedFor !== userKey) return;
+    try {
+      if (profileImage) localStorage.setItem(`skillswapProfileImage:${userKey}`, profileImage);
+      else localStorage.removeItem(`skillswapProfileImage:${userKey}`);
+    } catch {
+      // A large image can exceed browser storage. The current session still keeps it in memory.
+    }
+  }, [profileImage, imageLoadedFor, userKey]);
+
+  useEffect(() => {
+    if (skillsLoadedFor !== userKey) return;
+    localStorage.setItem(
+      `skillswapProfileSkills:${userKey}`,
+      JSON.stringify({
+        known: skillsKnown,
+        toLearn: skillsToLearn,
+        experience,
+        portfolio,
+      }),
+    );
+  }, [
+    skillsKnown,
+    skillsToLearn,
+    experience,
+    portfolio,
+    skillsLoadedFor,
+    userKey,
+  ]);
+
+  function addSkill(event, value, setValue, skills, setSkills) {
+    event.preventDefault();
+    const skill = value.trim();
+    if (!skill) return;
+    setSkills((current) => current.some((item) => item.toLowerCase() === skill.toLowerCase()) ? current : [...current, skill]);
+    setValue("");
+  }
+
+  function removeSkill(skill, skills, setSkills) {
+    setSkills((current) => current.filter((item) => item !== skill));
+  }
+
+  function toggleSkill(skill, setSkills) {
+    setSkills((current) => current.some((item) => item.toLowerCase() === skill.toLowerCase())
+      ? current.filter((item) => item.toLowerCase() !== skill.toLowerCase())
+      : [...current, skill]);
+  }
+
+  function addExperience(event) {
+    event.preventDefault();
+    const role = experienceRole.trim();
+    const place = experiencePlace.trim();
+    if (!role) return;
+    setExperience([...experience, { role, place }]);
+    setExperienceRole("");
+    setExperiencePlace("");
+  }
+
+  function addPortfolioItem(event) {
+    event.preventDefault();
+    const title = portfolioTitle.trim();
+    const url = portfolioUrl.trim();
+    if (!title || !url) return;
+    setPortfolio([...portfolio, { title, url }]);
+    setPortfolioTitle("");
+    setPortfolioUrl("");
+  }
+
+  function handleImageChange(event) {
+    const file = event.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+
+    const reader = new FileReader();
+    reader.onload = () => setProfileImage(reader.result);
+    reader.readAsDataURL(file);
+  }
+
+  function saveUserProfile(updates) {
+    const nextUser = { ...user, ...updates };
+    setUser(nextUser);
+    const storage = localStorage.getItem("skillswapUser") ? localStorage : sessionStorage;
+    storage.setItem("skillswapUser", JSON.stringify(nextUser));
+    window.dispatchEvent(new Event("skillswap-auth-changed"));
+  }
+
+  function startProfileEditing() {
+    profileEditSnapshot.current = { user, profileImage, skillsKnown, skillsToLearn, experience, portfolio };
+    setEditingProfile(true);
+  }
+
+  function cancelProfileEditing() {
+    const snapshot = profileEditSnapshot.current;
+    if (snapshot) {
+      setUser(snapshot.user);
+      setProfileImage(snapshot.profileImage);
+      setSkillsKnown(snapshot.skillsKnown);
+      setSkillsToLearn(snapshot.skillsToLearn);
+      setExperience(snapshot.experience);
+      setPortfolio(snapshot.portfolio);
+      profileEditSnapshot.current = null;
+    }
+    setEditingKnown(false);
+    setEditingToLearn(false);
+    setEditingExperience(false);
+    setEditingPortfolio(false);
+    setEditingProfile(false);
+  }
 
   return (
-    <div className="min-h-screen bg-[#FDFDFE] text-[#0D0B0B] flex flex-col md:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-[#0D0B0B] text-white md:min-h-screen p-6 flex flex-col">
-        <a href="/" className="text-2xl font-bold tracking-tight mb-12">
-          SkillSwap<span className="text-[#D54D96]">.</span>
+    <div className="flex min-h-screen bg-[#F7F7FF] text-[#29264A]">
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileNavOpen(false)}
+            className="absolute inset-0 bg-black/60"
+          />
+          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[#E3E5F2] bg-white p-5 text-[#29264A] shadow-2xl sm:p-6">
+            <div className="mb-8 flex items-center justify-between">
+                <a
+                href="/"
+                className="text-2xl font-bold tracking-tight"
+                onClick={() => setMobileNavOpen(false)}
+              >
+                SkillSwap<span className="text-[#454CE5">.</span>
+              </a>
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setMobileNavOpen(false)}
+                className="rounded-lg p-2 text-[#72758C] hover:bg-[#F7F7FF] hover:text-[#29264A]"
+              >
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mb-4 text-xs uppercase tracking-widest text-[#9295A8]">
+              Workspace
+            </p>
+            <nav aria-label="Profile dashboard">
+              <ul className="space-y-2">
+                {navigationItems.map(({ label, href, icon: Icon }, index) => (
+                  <li key={label}>
+                    <NavLink
+                      to={href}
+                      end={index === 0}
+                      onClick={() => { setMobileNavOpen(false); setShowProfile(false); }}
+                      className={({ isActive }) => `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${isActive ? "bg-[#EEF0FF] font-semibold text-[#454CE5]" : "text-[#6E7188] hover:bg-[#F7F7FF] hover:text-[#29264A]"}`}
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                      {label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        </div>
+      )}
+
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E3E5F2] bg-white p-5 text-[#29264A] lg:flex xl:w-72 xl:p-6">
+        <a href="/" className="mb-10 text-2xl font-bold tracking-tight">
+          SkillSwap<span className="text-[#454CE5]">.</span>
         </a>
 
-        <p className="text-xs text-white/40 uppercase tracking-widest mb-5">
+        <p className="mb-4 text-xs uppercase tracking-widest text-[#9295A8]">
           Workspace
         </p>
 
-        <nav className="space-y-2">
-          {[
-            "Overview",
-            "My Profile",
-            "My Skills",
-            "Messages",
-            "Skill Exchanges",
-            "Reviews",
-            "Settings",
-          ].map((item, index) => (
-            <a
-              key={item}
-              href="#"
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition ${
-                index === 1
-                  ? "bg-[#434CE8] text-white"
-                  : "text-white/60 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <span className="text-lg">
-                {["⌂", "◉", "✳", "✉", "⇄", "☆", "⚙"][index]}
-              </span>
-              {item}
-            </a>
-          ))}
+        <nav aria-label="Profile dashboard">
+          <ul className="space-y-2">
+            {navigationItems.map(({ label, href, icon: Icon }, index) => (
+              <li key={label}>
+              <NavLink
+                  to={href}
+                  end={index === 0}
+                  onClick={() => setShowProfile(false)}
+                  className={({ isActive }) => `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${isActive ? "bg-[#EEF0FF] font-semibold text-[#454CE5]" : "text-[#6E7188] hover:bg-[#F7F7FF] hover:text-[#29264A]"}`}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
         </nav>
-
-        <div className="mt-auto pt-10 hidden md:block">
-          <div className="bg-[#534248] rounded-2xl p-5">
-            <span className="text-[#FDFDFE]/60 text-xs">YOUR COMMUNITY</span>
-            <h3 className="text-lg font-semibold mt-2">Learn something new.</h3>
-            <p className="text-white/60 text-xs mt-2 leading-relaxed">
-              Share your skills and connect with people around you.
-            </p>
-            <a
-              href="/discover"
-              className="block text-center mt-5 bg-[#D54D96] rounded-xl py-3 text-sm font-semibold hover:bg-[#E75741] transition"
-            >
-              Explore skills →
-            </a>
-          </div>
-        </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-12">
-        {/* Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-10">
-          <div>
-            <p className="text-sm text-[#C2A1A2]">Dashboard / My Profile</p>
-            <h1 className="text-3xl sm:text-4xl font-semibold mt-2">
-              My Profile
-            </h1>
-            <p className="text-[#534248]/70 mt-2 text-sm">
-              Manage your profile and showcase your skills.
-            </p>
-          </div>
-
-          <button className="bg-[#434CE8] text-white px-6 py-3 rounded-xl text-sm font-semibold hover:bg-[#8F97E3] transition">
-            Edit Profile ↗
+      <main
+        className="min-h-screen min-w-0 flex-1 bg-[#F7F7FF] p-4 text-[#29264A] sm:p-6 lg:p-8"
+        aria-label="Dashboard content"
+      >
+        <div className="mx-auto mb-4 flex max-w-5xl items-center gap-3 lg:hidden">
+          <button
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen(true)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#454CE5] text-white shadow-sm hover:bg-[#373EC9] focus:outline-none focus:ring-2 focus:ring-[#434CE8] focus:ring-offset-2"
+          >
+            <Menu size={21} aria-hidden="true" />
           </button>
-        </header>
-
-        {/* Profile Hero */}
-        <section className="relative overflow-hidden rounded-[28px] bg-[#8F97E3] p-7 sm:p-10 mb-8">
-          <div className="absolute w-64 h-64 rounded-full border-[35px] border-white/10 -right-16 -top-24" />
-          <div className="absolute w-40 h-40 rounded-full bg-[#D54D96]/30 -right-10 bottom-[-80px]" />
-
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-7">
-            <div className="w-28 h-28 rounded-[28px] bg-[#FDFDFE] border-4 border-white/50 flex items-center justify-center text-4xl font-bold text-[#434CE8]">
-              JD
-            </div>
-
-            <div className="flex-1">
-              <span className="inline-block bg-white/25 text-white text-xs px-3 py-1.5 rounded-full mb-3">
-                ✳ Active member
-              </span>
-
-              <h2 className="text-3xl sm:text-4xl font-bold text-white">
-                John Doe
-              </h2>
-
-              <p className="text-white/80 mt-2">
-                UI/UX Designer & Creative Thinker
-              </p>
-
-              <p className="text-white/70 text-sm mt-3">
-                ♧ Kabul, Afghanistan · Joined October 2026
-              </p>
-            </div>
-
-            <div className="sm:text-right">
-              <p className="text-white/70 text-sm">Profile completion</p>
-              <p className="text-4xl font-bold text-white mt-1">85%</p>
-              <div className="w-36 h-2 bg-white/30 rounded-full mt-3 overflow-hidden">
-                <div className="h-full w-[85%] bg-white rounded-full" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Statistics */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-          {[
-            {
-              number: "12",
-              label: "Skills shared",
-              color: "#E8E9FC",
-              accent: "#434CE8",
-            },
-            {
-              number: "08",
-              label: "Exchanges",
-              color: "#F9E4F0",
-              accent: "#D54D96",
-            },
-            {
-              number: "24",
-              label: "Connections",
-              color: "#FBE6E1",
-              accent: "#E75741",
-            },
-            {
-              number: "4.9",
-              label: "Rating",
-              color: "#F0E8E8",
-              accent: "#534248",
-            },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-2xl p-5 sm:p-6"
-              style={{ backgroundColor: stat.color }}
-            >
-              <p
-                className="text-3xl sm:text-4xl font-bold"
-                style={{ color: stat.accent }}
-              >
-                {stat.number}
-              </p>
-              <p className="text-sm text-[#534248] mt-2">{stat.label}</p>
-            </div>
-          ))}
-        </section>
-
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Content */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* About */}
-            <section className="bg-white border border-[#C2A1A2]/30 rounded-2xl p-6 sm:p-8">
-              <div className="flex justify-between items-center mb-5">
-                <h3 className="text-xl font-semibold">About me</h3>
-                <button className="text-[#434CE8] text-sm">Edit ↗</button>
-              </div>
-
-              <p className="text-[#534248] leading-7 text-sm sm:text-base">
-                I'm a creative designer who loves learning new things, sharing
-                knowledge, and connecting with people. I believe everyone has
-                something valuable to teach.
-              </p>
-
-              <div className="flex flex-wrap gap-2 mt-6">
-                {["Creative", "Curious", "Problem Solver", "Team Player"].map(
-                  (tag) => (
-                    <span
-                      key={tag}
-                      className="bg-[#E8E9FC] text-[#434CE8] px-4 py-2 rounded-full text-xs font-medium"
-                    >
-                      {tag}
-                    </span>
-                  ),
-                )}
-              </div>
-            </section>
-
-            {/* Skills */}
-            <section className="bg-white border border-[#C2A1A2]/30 rounded-2xl p-6 sm:p-8">
-              <div className="flex justify-between items-center mb-7">
-                <h3 className="text-xl font-semibold">My skills</h3>
-                <a href="#" className="text-[#434CE8] text-sm">
-                  View all →
-                </a>
-              </div>
-
-              <div className="space-y-7">
-                {skills.map((skill) => (
-                  <div key={skill.name}>
-                    <div className="flex justify-between gap-3 mb-3">
-                      <span className="font-medium text-sm">{skill.name}</span>
-                      <span className="text-xs text-[#534248]/60">
-                        {skill.level}
-                      </span>
-                    </div>
-
-                    <div className="h-2 rounded-full bg-[#F0E8E8] overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width:
-                            skill.level === "Advanced"
-                              ? "90%"
-                              : skill.level === "Intermediate"
-                                ? "65%"
-                                : "35%",
-                          backgroundColor: skill.color,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <button className="w-full mt-8 border border-dashed border-[#8F97E3] text-[#434CE8] py-3 rounded-xl text-sm hover:bg-[#E8E9FC] transition">
-                + Add a new skill
-              </button>
-            </section>
-
-            {/* Activity */}
-            <section className="bg-white border border-[#C2A1A2]/30 rounded-2xl p-6 sm:p-8">
-              <h3 className="text-xl font-semibold mb-7">Recent activity</h3>
-
-              <div className="space-y-7">
-                {activities.map((activity) => (
-                  <div key={activity.title} className="flex gap-4">
-                    <div
-                      className="w-3 h-3 rounded-full mt-1.5 shrink-0"
-                      style={{ backgroundColor: activity.color }}
-                    />
-
-                    <div className="flex-1">
-                      <h4 className="text-sm font-semibold">
-                        {activity.title}
-                      </h4>
-                      <p className="text-sm text-[#534248]/65 mt-1">
-                        {activity.detail}
-                      </p>
-                    </div>
-
-                    <span className="text-xs text-[#C2A1A2] shrink-0">
-                      {activity.date}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          {/* Right Content */}
-          <div className="space-y-8">
-            {/* Profile Info */}
-            <section className="bg-white border border-[#C2A1A2]/30 rounded-2xl p-6">
-              <h3 className="text-xl font-semibold mb-6">
-                Personal information
-              </h3>
-
-              <div className="space-y-5 text-sm">
-                {[
-                  ["Email", "john@example.com"],
-                  ["Location", "Kabul, Afghanistan"],
-                  ["Member since", "October 2026"],
-                  ["Languages", "English, Dari"],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <p className="text-[#C2A1A2] text-xs mb-1">{label}</p>
-                    <p className="text-[#534248] font-medium break-words">
-                      {value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Community Card */}
-            <section className="bg-[#534248] text-white rounded-2xl p-6 relative overflow-hidden">
-              <div className="absolute w-32 h-32 rounded-full border-[20px] border-white/10 -right-10 -top-10" />
-
-              <div className="relative z-10">
-                <span className="text-[#C2A1A2] text-xs uppercase tracking-widest">
-                  Keep growing
-                </span>
-
-                <h3 className="text-2xl font-semibold mt-4 leading-snug">
-                  Your next skill is waiting for you.
-                </h3>
-
-                <p className="text-white/60 text-sm mt-3 leading-relaxed">
-                  Discover people who can teach you something new.
-                </p>
-
-                <a
-                  href="/discover"
-                  className="inline-block bg-[#D54D96] hover:bg-[#E75741] px-5 py-3 rounded-xl text-sm font-semibold mt-6 transition"
-                >
-                  Discover skills →
-                </a>
-              </div>
-            </section>
-
-            {/* Reviews */}
-            <section className="bg-[#F9E4F0] rounded-2xl p-6">
-              <p className="text-sm text-[#534248]/70">Community feedback</p>
-
-              <div className="flex items-center gap-3 mt-4">
-                <span className="text-4xl font-bold text-[#D54D96]">4.9</span>
-                <div>
-                  <p className="text-[#D54D96]">★★★★★</p>
-                  <p className="text-xs text-[#534248]/60 mt-1">
-                    Based on 18 reviews
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-sm text-[#534248] mt-5 leading-relaxed">
-                "John is incredibly helpful and makes learning enjoyable!"
-              </p>
-            </section>
-          </div>
+          <span className="text-sm font-semibold text-[#17152A]">
+            Your profile
+          </span>
         </div>
 
-        {/* Footer */}
-        <footer className="border-t border-[#C2A1A2]/30 mt-12 pt-7 flex flex-col sm:flex-row justify-between gap-3 text-xs text-[#534248]/60">
-          <p>© 2026 SkillSwap. All rights reserved.</p>
-          <p>Learn together. Grow together.</p>
-        </footer>
+        <div className="mx-auto mb-4 flex max-w-[1500px] items-center justify-between gap-3 border-b border-[#E2E4F2] pb-3">
+          <div className="flex min-w-0 items-center gap-4"><h2 className="shrink-0 text-sm font-bold">{showProfile ? "My Profile" : activeItem.label}</h2>{!showProfile && <form action="/community" className="hidden sm:block"><label className="flex w-56 items-center gap-2 rounded-lg border border-[#E3E5F2] bg-white px-2 py-1.5 text-[#72758C]"><Search size={12} /><input name="q" placeholder="Search skills or users..." className="w-full bg-transparent text-xs text-[#29264A] outline-none placeholder:text-[#9295A8]" /></label></form>}</div>
+          <div className="flex items-center gap-2 text-xs text-[#6E7188]"><NavLink to="/profile/notifications" aria-label="Notifications"><Bell size={15} aria-hidden="true" /></NavLink><span className="hidden sm:inline">{user?.name || "Your account"}</span></div>
+        </div>
+
+        {showProfile ? (
+          <ProfileView
+            user={user}
+            onSaveUser={saveUserProfile}
+            profileImage={profileImage}
+            onImageChange={handleImageChange}
+            skillsKnown={skillsKnown}
+            setSkillsKnown={setSkillsKnown}
+            skillsToLearn={skillsToLearn}
+            setSkillsToLearn={setSkillsToLearn}
+            knownInput={knownInput}
+            setKnownInput={setKnownInput}
+            learnInput={learnInput}
+            setLearnInput={setLearnInput}
+            editingKnown={editingKnown}
+            setEditingKnown={setEditingKnown}
+            editingToLearn={editingToLearn}
+            setEditingToLearn={setEditingToLearn}
+            experience={experience}
+            setExperience={setExperience}
+            portfolio={portfolio}
+            setPortfolio={setPortfolio}
+            experienceRole={experienceRole}
+            setExperienceRole={setExperienceRole}
+            experiencePlace={experiencePlace}
+            setExperiencePlace={setExperiencePlace}
+            portfolioTitle={portfolioTitle}
+            setPortfolioTitle={setPortfolioTitle}
+            portfolioUrl={portfolioUrl}
+            setPortfolioUrl={setPortfolioUrl}
+            editingExperience={editingExperience}
+            setEditingExperience={setEditingExperience}
+            editingPortfolio={editingPortfolio}
+            setEditingPortfolio={setEditingPortfolio}
+            addSkill={addSkill}
+            removeSkill={removeSkill}
+            addExperience={addExperience}
+            addPortfolioItem={addPortfolioItem}
+            editing={editingProfile}
+            onToggleEditing={() => editingProfile ? setEditingProfile(false) : startProfileEditing()}
+            onCancelEditing={cancelProfileEditing}
+            onBack={() => { setShowProfile(false); setEditingProfile(false); }}
+          />
+        ) : (
+          <Routes>
+            <Route index element={<DashboardPage user={user} profileImage={profileImage} onImageChange={handleImageChange} skillsKnown={skillsKnown} skillsToLearn={skillsToLearn} experience={experience} portfolio={portfolio} onEditProfile={() => setShowProfile(true)} />} />
+            <Route path="dashboard" element={<DashboardPage user={user} profileImage={profileImage} onImageChange={handleImageChange} skillsKnown={skillsKnown} skillsToLearn={skillsToLearn} experience={experience} portfolio={portfolio} onEditProfile={() => setShowProfile(true)} />} />
+            <Route path="matches" element={<MyMatchesPage />} />
+            <Route path="find-partner" element={<FindPartnerPage />} />
+            <Route path="swap-requests" element={<SwapRequestsPage />} />
+            <Route path="messages" element={<MessagesPage />} />
+            <Route path="call-logs" element={<CallLogsPage />} />
+            <Route path="skill-catalog" element={<SkillCatalogPage skillsKnown={skillsKnown} skillsToLearn={skillsToLearn} />} />
+            <Route path="experience" element={<ExperiencePage items={experience} />} />
+            <Route path="portfolio" element={<PortfolioPage items={portfolio} />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+          </Routes>
+        )}
+
       </main>
     </div>
+  );
+}
+
+function ProfileView({
+  user, onSaveUser, profileImage, onImageChange, skillsKnown, setSkillsKnown,
+  skillsToLearn, setSkillsToLearn, knownInput, setKnownInput, learnInput,
+  setLearnInput, editingKnown, setEditingKnown, editingToLearn,
+  setEditingToLearn, experience, setExperience, portfolio, setPortfolio,
+  experienceRole, setExperienceRole, experiencePlace, setExperiencePlace,
+  portfolioTitle, setPortfolioTitle, portfolioUrl, setPortfolioUrl,
+  editingExperience, setEditingExperience, editingPortfolio,
+  setEditingPortfolio, addSkill, removeSkill, addExperience,
+  addPortfolioItem, editing, onToggleEditing, onCancelEditing, onBack,
+}) {
+  const [profileDraft, setProfileDraft] = useState({ name: user?.name || "", location: user?.location || user?.city || "", role: user?.role || user?.profession || "", bio: user?.bio || "" });
+  const [profileSaved, setProfileSaved] = useState(false);
+
+  useEffect(() => {
+    setProfileDraft({ name: user?.name || "", location: user?.location || user?.city || "", role: user?.role || user?.profession || "", bio: user?.bio || "" });
+  }, [user?.name, user?.location, user?.city, user?.role, user?.profession, user?.bio]);
+
+  function finishProfileEditing() {
+    if (editing) {
+      if (!profileDraft.name.trim()) return;
+      onSaveUser({ name: profileDraft.name.trim(), location: profileDraft.location.trim(), role: profileDraft.role.trim(), bio: profileDraft.bio.trim() });
+      setProfileSaved(true);
+    }
+    onToggleEditing();
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <section className="rounded-2xl border border-[#E3E5F2] bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <label className="group relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#EEF0FF] text-[#454CE5]">
+            {profileImage ? <img src={profileImage} alt="Profile" className="h-full w-full object-cover" /> : <Camera size={25} />}
+            <input type="file" accept="image/*" aria-label="Upload profile image" className="absolute inset-0 cursor-pointer opacity-0" onChange={onImageChange} />
+          </label>
+          <div className="min-w-0 flex-1">
+            {editing ? <div className="grid max-w-xl gap-2 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-[#72758C]">Name<input value={profileDraft.name} onChange={(event) => setProfileDraft({ ...profileDraft, name: event.target.value })} maxLength={80} required className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-[#29264A]" /></label>
+              <label className="text-xs font-semibold text-[#72758C]">Location<input value={profileDraft.location} onChange={(event) => setProfileDraft({ ...profileDraft, location: event.target.value })} maxLength={100} placeholder="Add your location" className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-[#29264A]" /></label>
+              <label className="text-xs font-semibold text-[#72758C] sm:col-span-2">Bio<textarea value={profileDraft.bio} onChange={(event) => setProfileDraft({ ...profileDraft, bio: event.target.value })} maxLength={500} rows={3} placeholder="Tell people about yourself and the skills you can share." className="mt-1 w-full resize-y rounded-lg border border-[#DDE0EF] px-3 py-2 text-sm text-[#29264A]" /></label>
+              <label className="text-xs font-semibold text-[#72758C] sm:col-span-2">Role or profession<input value={profileDraft.role} onChange={(event) => setProfileDraft({ ...profileDraft, role: event.target.value })} maxLength={100} placeholder="What do you do?" className="mt-1 w-full rounded-lg border border-[#DDE0EF] px-3 py-2 text-sm text-[#29264A]" /></label>
+            </div> : <><h1 className="text-2xl font-bold text-[#29264A] sm:text-3xl">{user?.name || "Your Name"}</h1><p className="mt-1 text-sm text-[#72758C]">{user?.location || user?.city || "Add your location"}</p><p className="mt-3 text-sm text-[#454CE5]">{user?.role || user?.profession || "SkillSwap member"}</p>{user?.bio && <p className="mt-2 max-w-2xl text-sm text-[#72758C]">{user.bio}</p>}</>}
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={onBack} className="rounded-lg border border-[#DDE0EF] px-4 py-2.5 text-sm font-semibold text-[#454CE5] hover:bg-[#F7F7FF]">Dashboard</button>
+            {editing && <button type="button" onClick={() => { setProfileDraft({ name: user?.name || "", location: user?.location || user?.city || "", role: user?.role || user?.profession || "", bio: user?.bio || "" }); setProfileSaved(false); onCancelEditing(); }} className="rounded-lg border border-[#DDE0EF] px-4 py-2.5 text-sm font-semibold text-[#6E7188] hover:bg-[#F7F7FF]">Cancel</button>}
+            <button type="button" onClick={finishProfileEditing} className="inline-flex items-center gap-2 rounded-lg bg-[#454CE5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#373EC9]"><Check size={15} />{editing ? "Save" : "Edit Profile"}</button>
+          </div>
+        </div>
+        {profileSaved && <p role="status" className="mt-4 text-sm font-medium text-emerald-600">Profile details saved.</p>}
+      </section>
+
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <SkillSection title="Skills I Teach" description="Skills you can share with other members." placeholder="Custom skill..." input={knownInput} setInput={setKnownInput} skills={skillsKnown} onSubmit={(event) => addSkill(event, knownInput, setKnownInput, skillsKnown, setSkillsKnown)} onToggleSkill={(skill) => toggleSkill(skill, setSkillsKnown)} onRemove={(skill) => removeSkill(skill, skillsKnown, setSkillsKnown)} accent="blue" editing />
+        <SkillSection title="Skills I Want to Learn" description="Skills you would like to learn." placeholder="Custom skill..." input={learnInput} setInput={setLearnInput} skills={skillsToLearn} onSubmit={(event) => addSkill(event, learnInput, setLearnInput, skillsToLearn, setSkillsToLearn)} onToggleSkill={(skill) => toggleSkill(skill, setSkillsToLearn)} onRemove={(skill) => removeSkill(skill, skillsToLearn, setSkillsToLearn)} accent="pink" editing />
+      </div>
+
+      <div className="mt-5 space-y-5">
+        <ProfileListSection id="experience" title="Experience" description="Work, volunteer, or other relevant experience." icon={BriefcaseBusiness} items={experience} editing={editing && editingExperience} onToggleEditing={() => setEditingExperience((value) => !value)} onRemove={(index) => setExperience(experience.filter((_, i) => i !== index))} emptyMessage="No experience added yet.">
+          <form onSubmit={addExperience} className="mt-4 grid gap-2"><input value={experienceRole} onChange={(event) => setExperienceRole(event.target.value)} placeholder="Role or experience" maxLength={80} className="rounded-xl border border-gray-200 px-4 py-3 text-sm" /><div className="flex gap-2"><input value={experiencePlace} onChange={(event) => setExperiencePlace(event.target.value)} placeholder="Organization (optional)" maxLength={80} className="min-w-0 flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm" /><button type="submit" aria-label="Add experience" className="rounded-xl bg-[#454CE5] px-4 text-white"><Plus size={20} /></button></div></form>
+        </ProfileListSection>
+        <ProfileListSection id="portfolio" title="Portfolio" description="Projects and work you are proud of." icon={FolderOpen} items={portfolio} editing={editing && editingPortfolio} onToggleEditing={() => setEditingPortfolio((value) => !value)} onRemove={(index) => setPortfolio(portfolio.filter((_, i) => i !== index))} emptyMessage="No portfolio items added yet.">
+          <form onSubmit={addPortfolioItem} className="mt-4 grid gap-2"><input value={portfolioTitle} onChange={(event) => setPortfolioTitle(event.target.value)} placeholder="Project or link title" maxLength={80} className="rounded-xl border border-gray-200 px-4 py-3 text-sm" /><div className="flex gap-2"><input type="url" value={portfolioUrl} onChange={(event) => setPortfolioUrl(event.target.value)} placeholder="https://your-portfolio.com" className="min-w-0 flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm" /><button type="submit" aria-label="Add portfolio item" className="rounded-xl bg-[#454CE5] px-4 text-white"><Plus size={20} /></button></div></form>
+        </ProfileListSection>
+      </div>
+    </div>
+  );
+}
+
+function MetricCard({ label, value, detail }) {
+  return (
+    <article className="rounded-xl border border-[#E3E5F2] bg-white p-4 shadow-sm">
+      <p className="text-xs font-medium text-[#72758C]">{label}</p>
+      <p className="mt-2 text-2xl font-bold text-[#29264A]">{value}</p>
+      <p className="mt-1 text-xs text-[#9295A8]">{detail}</p>
+    </article>
+  );
+}
+
+function ProfileListSection({
+  id,
+  title,
+  description,
+  icon: Icon,
+  items,
+  editing,
+  onToggleEditing,
+  onRemove,
+  emptyMessage,
+  children,
+}) {
+  return (
+    <section
+      id={id}
+      className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
+      aria-label={title}
+    >
+      <div className="flex items-start gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#434CE8]">
+          <Icon size={20} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold text-[#17152A]">{title}</h2>
+            <button
+              type="button"
+              onClick={onToggleEditing}
+              aria-label={`${editing ? "Done editing" : "Edit"} ${title.toLowerCase()}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-[#434CE8] hover:bg-[#EEF0FF] focus:outline-none focus:ring-2 focus:ring-[#434CE8]"
+            >
+              {editing ? (
+                <Check size={16} aria-hidden="true" />
+              ) : (
+                <Pencil size={15} aria-hidden="true" />
+              )}
+              {editing ? "Done" : "Edit"}
+            </button>
+          </div>
+          <p className="mt-1 text-sm leading-6 text-gray-500">{description}</p>
+        </div>
+      </div>
+      {editing && children}
+      {items.length ? (
+        <ul className="mt-5 space-y-3">
+          {items.map((item, index) => (
+            <li
+              key={`${item.title || item.role}-${index}`}
+              className="flex items-start justify-between gap-3 rounded-xl bg-[#F7F7FC] p-4"
+            >
+              <div className="min-w-0">
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="break-all font-semibold text-[#434CE8] hover:underline"
+                  >
+                    {item.title}
+                  </a>
+                ) : (
+                  <p className="font-semibold text-[#17152A]">{item.role}</p>
+                )}
+                {item.place && (
+                  <p className="mt-1 text-sm text-gray-500">{item.place}</p>
+                )}
+              </div>
+              {editing && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(index)}
+                  aria-label={`Remove ${item.title || item.role}`}
+                  className="rounded-full p-1 text-gray-500 hover:bg-black/10 hover:text-gray-900"
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-5 rounded-xl border border-dashed border-gray-200 px-4 py-5 text-center text-sm text-gray-500">
+          {editing ? emptyMessage : `No ${title.toLowerCase()} added yet.`}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function SkillSection({
+  title,
+  description,
+  placeholder,
+  input,
+  setInput,
+  skills,
+  onSubmit,
+  onToggleSkill,
+  onRemove,
+  accent,
+  editing,
+}) {
+  const isBlue = accent === "blue";
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const suggestions = {
+    IT: ["Python", "Web Development", "React", "Data Science", "Cybersecurity", "UI/UX Design", "JavaScript"],
+    Arts: ["Drawing", "Photography", "Graphic Design", "Illustration"],
+    Music: ["Guitar", "Piano", "Singing", "Music Theory"],
+    Languages: ["English", "Spanish", "French", "Japanese"],
+    Cooking: ["Baking", "Meal Prep", "Vegetarian Cooking"],
+    Sports: ["Yoga", "Swimming", "Tennis"],
+    Business: ["Marketing", "Public Speaking", "Project Management"],
+    Other: ["Writing", "Gardening", "Personal Finance"],
+  };
+
+  return (
+    <section
+      className="rounded-2xl border border-[#E3E5F2] bg-white p-5 shadow-sm sm:p-6"
+      aria-label={title}
+    >
+      <div className="flex items-start gap-2">
+        <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${isBlue ? "bg-emerald-500" : "bg-cyan-500"}`} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-bold text-[#29264A]">{title}</h2>
+          <p className="mt-1 text-xs leading-5 text-[#72758C]">{description}</p>
+        </div>
+      </div>
+
+      {editing && (
+        <>
+          <ul className="mt-4 flex min-h-9 flex-wrap gap-2">
+            {skills.map((skill) => <li key={skill} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${isBlue ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-cyan-200 bg-cyan-50 text-cyan-700"}`}>{skill}<button type="button" onClick={() => onRemove(skill)} aria-label={`Remove ${skill}`} className="rounded-full p-0.5 hover:bg-black/10 hover:text-rose-600"><X size={12} /></button></li>)}
+            {!skills.length && <li className="text-xs text-[#9295A8]">No skills added yet. Choose suggestions below or add a custom skill.</li>}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Skill categories">{Object.keys(suggestions).map((name) => {
+            const selected = selectedCategories.includes(name);
+            return <button type="button" key={name} aria-pressed={selected} onClick={() => setSelectedCategories((current) => selected ? current.filter((item) => item !== name) : [...current, name])} className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition ${selected ? "bg-[#454CE5] text-white ring-2 ring-[#454CE5]/20" : "bg-[#EEF0F7] text-[#6E7188] hover:bg-[#E3E5F2]"}`}>{selected && <Check size={12} aria-hidden="true" />}{name}</button>;
+          })}</div>
+          <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Skill options">{selectedCategories.flatMap((name) => suggestions[name].map((skill) => ({ category: name, skill }))).map(({ category: name, skill }) => {
+            const selected = skills.some((item) => item.toLowerCase() === skill.toLowerCase());
+            return <button type="button" key={`${name}-${skill}`} aria-pressed={selected} onClick={() => onToggleSkill(skill)} className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition ${selected ? "border-[#454CE5] bg-[#EEF0FF] text-[#454CE5] ring-1 ring-[#454CE5]/20" : "border-[#DDE0EF] bg-white text-[#6E7188] hover:border-[#454CE5] hover:text-[#454CE5]"}`}>{selected ? <><Check size={12} aria-hidden="true" />{skill} · Selected</> : <><Plus size={12} aria-hidden="true" />{skill}</>}</button>;
+          })}{selectedCategories.length === 0 && <p className="py-1 text-xs text-[#9295A8]">Select one or more categories to see skill options.</p>}</div>
+          <form onSubmit={onSubmit} className="mt-3 flex gap-2">
+            <label className="sr-only" htmlFor={`${accent}-skill-input`}>{placeholder}</label>
+            <input id={`${accent}-skill-input`} value={input} onChange={(event) => setInput(event.target.value)} placeholder={placeholder} maxLength={50} className="min-w-0 max-w-xs rounded-lg border border-[#DDE0EF] bg-white px-3 py-2.5 text-sm outline-none placeholder:text-[#9295A8] focus:border-[#454CE5] focus:ring-2 focus:ring-[#454CE5]/10" />
+            <button type="submit" className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DDE0EF] bg-[#EEF0FF] px-3 text-sm font-semibold text-[#454CE5] hover:bg-[#E3E5F2]"><Plus size={16} aria-hidden="true" /> Add</button>
+          </form>
+        </>
+      )}
+
+      {!editing && skills.length ? (
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {skills.map((skill) => (
+            <li
+              key={skill}
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium ${isBlue ? "bg-[#EEF0FF] text-[#353CC5]" : "bg-[#FCEAF4] text-[#A72B70]"}`}
+            >
+              {skill}
+              {editing && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(skill)}
+                  aria-label={`Remove ${skill}`}
+                  className="rounded-full p-0.5 opacity-70 transition hover:bg-black/10 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-current"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : !editing && (
+        <p className="mt-5 rounded-xl border border-dashed border-gray-200 px-4 py-5 text-center text-sm text-gray-500">
+          {editing
+            ? "Add a skill above to get started."
+            : "No skills added yet."}
+        </p>
+      )}
+    </section>
   );
 }

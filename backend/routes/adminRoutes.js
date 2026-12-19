@@ -1,0 +1,24 @@
+import { Router } from "express";
+import { createCategory, dashboardStats, listApplications, listCourseReviewsAdmin, listCoursesAdmin, listPayoutRequests, listReports, listTransactions, listUsersAdmin, moderateCourse, moderateCourseReview, platformStats, reviewApplication, setUserSuspension, updateCategory, updatePayoutRequest, updateReport } from "../Controllers/adminController.js";
+import { protect, requireAdmin } from "../middleware/auth.js";
+
+const router = Router();
+router.use(protect, requireAdmin);
+router.get("/dashboard", dashboardStats);
+router.get("/platform-stats", platformStats);
+router.get("/users", listUsersAdmin);
+router.patch("/users/:id/suspension", setUserSuspension);
+router.get("/instructor-applications", listApplications);
+router.patch("/instructor-applications/:id", reviewApplication);
+router.get("/courses", listCoursesAdmin);
+router.patch("/courses/:id/moderation", moderateCourse);
+router.get("/course-reviews", listCourseReviewsAdmin);
+router.patch("/course-reviews/:id", moderateCourseReview);
+router.post("/course-categories", createCategory);
+router.patch("/course-categories/:id", updateCategory);
+router.get("/reports", listReports);
+router.patch("/reports/:id", updateReport);
+router.get("/transactions", listTransactions);
+router.get("/payouts", listPayoutRequests);
+router.patch("/payouts/:id", updatePayoutRequest);
+export default router;

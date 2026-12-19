@@ -92,7 +92,7 @@ const matchesTopic = (person, topic) =>
   });
 
 export default function FindPeople() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
   const [topic, setTopic] = useState("All people");
   const results = useMemo(
     () =>
