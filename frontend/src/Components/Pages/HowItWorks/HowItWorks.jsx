@@ -74,11 +74,11 @@ export default function HowItWorks() {
         </div>
 
         {/* Image */}
-        <div className="w-full lg:w-1/2">
+        <div className="w-full overflow-hidden rounded-3xl lg:w-1/2">
           <img
             src={side}
             alt="How SkillSwap works"
-            className="w-full h-auto max-h-[450px] object-cover rounded-3xl"
+            className="block h-72 w-full object-cover sm:h-96 lg:h-[250px]"
           />
         </div>
       </section>

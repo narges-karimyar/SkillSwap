@@ -13,7 +13,7 @@ export default function Navbar() {
   const links = [
     { name: "Home", href: "/" },
     { name: "How It Works", href: "/how-it-works" },
-    { name: "Explore skills", href: "/ExploreSkills" },
+    { name: "Skills", href: "/ExploreSkills" },
     { name: "Find People", href: "/community" },
   ];
 
