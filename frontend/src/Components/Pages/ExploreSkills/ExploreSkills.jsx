@@ -1,228 +1,133 @@
-import { useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Camera,
+  BriefcaseBusiness,
+  ChefHat,
+  Code2,
+  Compass,
+  Dumbbell,
+  Languages,
+  Music2,
+  Palette,
+  Sparkles,
+  WandSparkles,
+  Video,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Search, Sparkles } from "lucide-react";
-import { exchanges } from "../../../data/exchanges";
+import skillsImage from "../../../assets/Images/skills.jpg";
 
 const categories = [
-  "All skills",
-  "Technology",
-  "Design",
-  "Languages",
-  "Creative",
+  { name: "Technology", description: "Programming, data, and the tools behind the digital world. Pair up to build projects and solve real problems.", icon: Code2, tags: ["Python", "Web development", "React", "Data science", "Cybersecurity", "UI/UX design", "Machine learning", "Mobile apps"], tone: "bg-[#EEF0FF] text-[#454CE5]" },
+  { name: "Arts & design", description: "Visual skills from sketching to editing. Share your work, get thoughtful feedback, and keep creating.", icon: Palette, tags: ["Graphic design", "Drawing", "Photography", "Video editing", "Animation", "Illustration"], tone: "bg-[#FCEAF4] text-[#D75C9A]" },
+  { name: "Music", description: "Explore instruments, voice, and making your own tracks with a fellow music lover.", icon: Music2, tags: ["Guitar", "Piano", "Singing", "Music production", "Violin", "Drums"], tone: "bg-[#FFF3E8] text-[#C36B29]" },
+  { name: "Languages", description: "Practise speaking with someone who knows the language and wants to learn something from you.", icon: Languages, tags: ["Spanish", "French", "Mandarin", "Arabic", "German", "Japanese"], tone: "bg-[#E8F7F4] text-[#199B83]" },
+  { name: "Cooking", description: "Trade recipes and techniques you can try in your own kitchen, in person or on a video call.", icon: ChefHat, tags: ["Baking", "Italian cuisine", "Grilling", "Vegan cooking", "Pastry", "Asian cuisine"], tone: "bg-[#FFF3E8] text-[#C36B29]" },
+  { name: "Sports & fitness", description: "Learn movement and games from people who play them. Practise together and keep each other motivated.", icon: Dumbbell, tags: ["Yoga", "Football", "Swimming", "Tennis", "Martial arts", "Cycling"], tone: "bg-[#E8F7F4] text-[#199B83]" },
+  { name: "Business", description: "Build career skills, from pitching an idea to planning a project or growing a business.", icon: BriefcaseBusiness, tags: ["Marketing", "Finance", "Public speaking", "Project management", "Entrepreneurship", "Sales"], tone: "bg-[#EEF0FF] text-[#454CE5]" },
+  { name: "Everyday interests", description: "There is always something new to try, from writing and chess to gardening and meditation.", icon: WandSparkles, tags: ["Writing", "Chess", "Gardening", "Meditation", "Volunteering", "Book clubs"], tone: "bg-[#FCEAF4] text-[#D75C9A]" },
 ];
 
 export default function ExploreSkills() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All skills");
-  const filteredSkills = useMemo(
-    () =>
-      exchanges.filter((skill) => {
-        const matchesCategory =
-          category === "All skills" || skill.category === category;
-        const searchable =
-          `${skill.name} ${skill.category} ${skill.description} ${skill.learningSkill}`.toLowerCase();
-        return (
-          matchesCategory && searchable.includes(query.trim().toLowerCase())
-        );
-      }),
-    [category, query],
-  );
-
   return (
-    <>
-      <main className="min-h-screen bg-[#fafaff] px-4 pb-20 pt-10 sm:px-8 sm:pt-14">
-        <div className="mx-auto max-w-7xl mt-10">
-          <section className="relative overflow-hidden rounded-[2rem] bg-[#454CE5] px-6 py-12 text-white sm:px-12 sm:py-16 lg:px-16">
-            <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[48px] border-white/10" />
-            <div className="pointer-events-none absolute -bottom-36 right-1/3 h-72 w-72 rounded-full bg-[#F4A35F]/20 blur-3xl" />
-            <div className="relative z-10 max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/90">
-                <Sparkles size={14} /> Find your next skill
-              </span>
-              <h1 className="mt-6 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
-                Learn something new.
-                <br />
-                <span className="text-[#F4A35F]">Teach what you know.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-                Meet people who want to trade knowledge, practice together, and
-                grow one skill at a time.
-              </p>
-            </div>
-            <form
-              className="relative z-10 mt-9 flex max-w-2xl flex-col gap-3 rounded-2xl bg-white p-2 shadow-xl sm:flex-row"
-              onSubmit={(event) => event.preventDefault()}
-              role="search"
-            >
-              <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
-                <Search className="shrink-0 text-[#454CE5]" size={20} />
-                <span className="sr-only">Search skills</span>
-                <input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Try “design”, “Spanish”, or “coding”"
-                  className="w-full bg-transparent py-3 text-sm text-gray-800 outline-none placeholder:text-gray-400"
-                />
-              </label>
-              <button
-                type="submit"
-                className="rounded-xl bg-[#F4A35F] px-7 py-3 text-sm font-bold text-[#29264A] transition hover:bg-[#FFB77D]"
-              >
-                Search skills
-              </button>
-            </form>
-          </section>
-
-          <section className="mt-12" aria-labelledby="skills-title">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#454CE5]">
-                  The community knows
-                </p>
-                <h2
-                  id="skills-title"
-                  className="mt-2 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl"
-                >
-                  Explore skills
-                </h2>
-                <p className="mt-2 text-gray-500">
-                  Find a skill to learn and a person to learn it with.
-                </p>
-              </div>
-              <p className="text-sm text-gray-500">
-                {filteredSkills.length}{" "}
-                {filteredSkills.length === 1 ? "skill" : "skills"} to explore
-              </p>
-            </div>
-
-            <div
-              className="mt-7 flex gap-2 overflow-x-auto pb-2"
-              aria-label="Filter by category"
-            >
-              {categories.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setCategory(item)}
-                  aria-pressed={category === item}
-                  className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition ${category === item ? "bg-[#454CE5] text-white shadow-md shadow-indigo-200" : "border border-gray-200 bg-white text-gray-600 hover:border-[#454CE5]/30 hover:text-[#454CE5]"}`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            {filteredSkills.length ? (
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredSkills.map((skill) => {
-                  const Icon = skill.icon;
-                  return (
-                    <article
-                      key={skill.id}
-                      className="group flex flex-col rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:border-[#454CE5]/20 hover:shadow-xl"
-                    >
-                      <Link
-                        to={`/exchanges/${skill.id}`}
-                        aria-label={`View ${skill.name} exchange with ${skill.person}`}
-                        className="flex h-full flex-col p-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#454CE5]"
-                      >
-                        <div className="flex items-start justify-between">
-                          <span
-                            className={`flex h-12 w-12 items-center justify-center rounded-2xl ${skill.color}`}
-                          >
-                            <Icon size={22} />
-                          </span>
-                          <span className="rounded-full bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-500">
-                            {skill.teachingLevel}
-                          </span>
-                        </div>
-                        <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-[#454CE5]">
-                          {skill.category}
-                        </p>
-                        <h3 className="mt-1 text-xl font-bold text-gray-900">
-                          {skill.name}
-                        </h3>
-                        <p className="mt-3 min-h-14 text-sm leading-6 text-gray-500">
-                          {skill.description}
-                        </p>
-                        <div className="mt-5 rounded-2xl bg-[#F7F7FF] px-4 py-3">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                            Hoping to learn
-                          </p>
-                          <p className="mt-1 text-sm font-semibold text-gray-700">
-                            {skill.learningSkill}
-                          </p>
-                        </div>
-                        <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-5">
-                          <div className="flex items-center gap-3">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FCEAD9] text-xs font-bold text-[#9D5720]">
-                              {skill.initials}
-                            </span>
-                            <div>
-                              <p className="text-sm font-semibold text-gray-800">
-                                {skill.person}
-                              </p>
-                              <p className="text-xs text-gray-400">
-                                ★ {skill.rating} community rating
-                              </p>
-                            </div>
-                          </div>
-                          <span
-                            aria-hidden="true"
-                            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#454CE5]/5 text-[#454CE5] transition group-hover:bg-[#454CE5] group-hover:text-white"
-                          >
-                            <ArrowRight size={18} />
-                          </span>
-                        </div>
-                      </Link>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="mt-5 rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
-                <Search className="mx-auto text-gray-300" size={30} />
-                <h3 className="mt-4 text-lg font-bold text-gray-800">
-                  No skills found
-                </h3>
-                <p className="mt-2 text-sm text-gray-500">
-                  Try another search or choose a different category.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setCategory("All skills");
-                  }}
-                  className="mt-5 text-sm font-bold text-[#454CE5] hover:underline"
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
-          </section>
-
-          <section className="mt-14 flex flex-col items-start justify-between gap-5 rounded-3xl bg-[#FFF4EA] p-7 sm:flex-row sm:items-center sm:p-10">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#C36B29]">
-                Have something to share?
-              </p>
-              <h2 className="mt-2 text-2xl font-extrabold text-gray-900">
-                Your next exchange starts with you.
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-gray-600">
-                Add your skills and find someone who can help you grow.
-              </p>
-            </div>
-            <a
-              href="/signup"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#454CE5] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#373EC9]"
-            >
-              Join SkillSwap <ArrowRight size={17} />
-            </a>
-          </section>
+    <main className="overflow-hidden px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+      <section className="relative mx-auto flex max-w-7xl flex-col items-center gap-10 overflow-hidden rounded-[2rem] bg-[#F5F5FF] px-6 py-12 sm:px-10 sm:py-16 lg:flex-row lg:px-16">
+        <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border-[38px] border-[#777CF0]/10" />
+        <div className="pointer-events-none absolute -bottom-24 left-[30%] h-56 w-56 rounded-full bg-[#D75C9A]/10 blur-3xl" />
+        <div className="relative z-10 w-full lg:w-[52%]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#454CE5]/15 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#454CE5]">
+            <Sparkles size={15} className="text-[#D75C9A]" /> A world of skills
+            to share
+          </span>
+          <h1 className="mt-6 max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+            Learn something{" "}
+            <span className="bg-gradient-to-r from-[#454CE5] to-[#D75C9A] bg-clip-text text-transparent">
+              new.
+            </span>{" "}
+            Teach what you love.
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-8 text-gray-600 sm:text-lg">
+            Find your next skill and meet someone ready to share it. On
+            SkillSwap, curiosity is the only thing you need to bring.
+          </p>
+          <a
+            href="#browse-skills"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#454CE5] px-6 py-3.5 font-semibold text-white shadow-lg shadow-[#454CE5]/20 transition hover:-translate-y-0.5 hover:bg-[#373EC9]"
+          >
+            Browse skills <ArrowRight size={18} />
+          </a>
+          <div className="mt-9 flex flex-wrap gap-x-8 gap-y-3 text-sm text-gray-600">
+            <span>
+              <strong className="text-gray-900">100%</strong> free to exchange
+            </span>
+            <span>
+              <strong className="text-gray-900">Learn</strong> at your own pace
+            </span>
+          </div>
         </div>
-      </main>
-    </>
+        <div className="relative z-10 mx-auto w-full max-w-lg lg:w-[48%]">
+          <div className="absolute -left-4 -top-4 h-24 w-24 rounded-3xl bg-[#F4A35F] sm:-left-6 sm:-top-6" />
+          <img
+            src={skillsImage}
+            alt="People sharing skills and learning together"
+            className="relative h-72 w-full rounded-[1.6rem] object-cover shadow-xl sm:h-[390px]"
+          />
+          <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-lg sm:left-8">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8F7F4] text-[#199B83]">
+              <Compass size={21} />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-gray-900">
+                Your next skill awaits
+              </p>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Start exploring today
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="browse-skills" className="mx-auto max-w-7xl scroll-mt-8 py-16 sm:py-20">
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#454CE5]">Find your next thing</p>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">Explore skills to learn</h2>
+          <p className="mt-4 leading-7 text-gray-600">Browse a few popular areas and find something you would love to learn or teach.</p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {categories.map(({ name, description, icon: Icon, tags, tone }) => (
+            <article key={name} className="group rounded-3xl border border-[#E8E8F2] bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#454CE5]/25 hover:shadow-lg sm:p-6">
+              <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${tone}`}><Icon size={21} /></span>
+              <h3 className="mt-4 text-lg font-bold text-gray-900">{name}</h3>
+              <p className="mt-2 min-h-[4.5rem] text-sm leading-6 text-gray-600">{description}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {tags.map((tag) => <span key={tag} className="rounded-full border border-[#E6E7F2] bg-[#F7F7FF] px-2.5 py-1 text-xs font-medium text-gray-600">{tag}</span>)}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-8 text-center text-sm text-gray-500">Don&apos;t see your skill? <Link to="/signup" className="font-bold text-[#454CE5] hover:text-[#D75C9A]">Sign up</Link> and share what you know.</p>
+      </section>
+
+      <section className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-[2rem] bg-[#29264A] px-7 py-10 text-white sm:flex-row sm:items-center sm:px-12 sm:py-12">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#F4A35F]">
+            Knowledge goes both ways
+          </p>
+          <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+            Have a skill to share?
+          </h2>
+          <p className="mt-2 text-white/70">
+            Meet a learning partner and grow together.
+          </p>
+        </div>
+        <Link
+          to="/signup"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F4A35F] px-6 py-3.5 font-bold text-[#29264A] transition hover:bg-[#FFB77D]"
+        >
+          Join the community <ArrowRight size={18} />
+        </Link>
+      </section>
+    </main>
   );
 }
