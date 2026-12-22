@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [profileImage, setProfileImage] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
 
   const navigate = useNavigate();
@@ -14,7 +15,6 @@ export default function Navbar() {
     { name: "Home", href: "/" },
     { name: "How It Works", href: "/how-it-works" },
     { name: "Skills", href: "/ExploreSkills" },
-    { name: "Find People", href: "/community" },
   ];
 
   useEffect(() => {
@@ -28,9 +28,13 @@ export default function Navbar() {
         localStorage.getItem("user");
 
       try {
-        setUser(token && savedUser ? JSON.parse(savedUser) : null);
+        const parsedUser = token && savedUser ? JSON.parse(savedUser) : null;
+        setUser(parsedUser);
+        const userKey = parsedUser?.id || parsedUser?.email || parsedUser?.name || "guest";
+        setProfileImage(parsedUser ? (localStorage.getItem(`skillswapProfileImage:${userKey}`) || parsedUser.profileImage || "") : "");
       } catch {
         setUser(null);
+        setProfileImage("");
       }
     };
 
@@ -105,9 +109,9 @@ export default function Navbar() {
                 to="/profile"
                 aria-label="Open your profile"
                 title="Profile"
-                className="w-11 h-11 rounded-full bg-white text-[#454CE5] flex items-center justify-center hover:bg-[#F4A35F] transition"
+                className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white text-[#454CE5] transition hover:ring-2 hover:ring-[#F4A35F]"
               >
-                <UserRound size={23} />
+                {profileImage ? <img src={profileImage} alt={`${user.name || "Your"} profile`} className="h-full w-full object-cover" /> : <UserRound size={23} />}
               </Link>
               <button
                 type="button"
@@ -183,8 +187,7 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <p className="text-white px-3">{user.name || user.email}</p>
-
+                <Link to="/profile" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 text-white"><span className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white/15">{profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : <UserRound size={20} />}</span><span>{user.name || user.email}</span></Link>
                 <button
                   onClick={handleLogout}
                   className="text-white flex items-center gap-2 px-3 py-3"

@@ -1,13 +1,17 @@
 import { Router } from "express";
-import { createCategory, dashboardStats, listApplications, listCourseReviewsAdmin, listCoursesAdmin, listPayoutRequests, listReports, listTransactions, listUsersAdmin, moderateCourse, moderateCourseReview, platformStats, reviewApplication, setUserSuspension, updateCategory, updatePayoutRequest, updateReport } from "../Controllers/adminController.js";
+import { adminAnalytics, createCategory, dashboardStats, getUserDetailsAdmin, listAdminAuditLogs, listApplications, listCourseReviewsAdmin, listCoursesAdmin, listExchangesAdmin, listPayoutRequests, listReports, listTransactions, listUsersAdmin, moderateCourse, moderateCourseReview, platformStats, reviewApplication, setUserSuspension, updateCategory, updatePayoutRequest, updateReport } from "../Controllers/adminController.js";
 import { protect, requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
 router.use(protect, requireAdmin);
 router.get("/dashboard", dashboardStats);
 router.get("/platform-stats", platformStats);
+router.get("/analytics", adminAnalytics);
+router.get("/activity", listAdminAuditLogs);
 router.get("/users", listUsersAdmin);
+router.get("/users/:id", getUserDetailsAdmin);
 router.patch("/users/:id/suspension", setUserSuspension);
+router.get("/exchanges", listExchangesAdmin);
 router.get("/instructor-applications", listApplications);
 router.patch("/instructor-applications/:id", reviewApplication);
 router.get("/courses", listCoursesAdmin);

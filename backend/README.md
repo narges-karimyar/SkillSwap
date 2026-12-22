@@ -20,7 +20,7 @@ Start the API with `npm run dev` in `backend`. Health check: `GET /api/health`.
 - `/api/instructors`: application status/submission, Pro studio metrics, students, learning enrollment/progress/reviews, and an explicit unavailable payout response.
 - `/api/courses`, `/api/course-bundles`, `/api/live-classes`: public discovery and filters, Pro-owned course/bundle management, free enrollment, lesson progress, course reviews, and live-class schedules.
 - `/api/skills/categories`: public skill categories; admin-only create/update.
-- `/api/admin`: admin-only users/suspensions, instructor applications, course moderation/categories, reports, finance read views, and payout rejection. Admin access is enforced by the backend.
+- `/api/admin`: admin-only dashboard totals, paginated user search and suspension, user details and histories, skill exchange search, instructor application decisions, course and course review moderation, category management, report decisions, transaction/payout reads, monthly analytics, and administrator audit history. Admin access is enforced by `protect` plus `requireAdmin` on every route.
 
 ## Account progression
 
@@ -32,6 +32,6 @@ There is no payment provider configured in this project. Paid course, paid bundl
 
 Course content is not included in public course listings. Paid lesson URLs require enrollment; quiz answer keys are never returned by the content API. Courses use external HTTP(S) asset URLs today; file upload/storage and live video hosting need an object-storage/video provider.
 
-## Frontend integration
+## Admin deployment
 
-The existing React app still stores profile edits and several dashboard sections in browser storage, and it has mock people/course listings. The API is now available for integration, but the frontend has not been changed to consume these endpoints in this backend upgrade.
+Set `ADMIN_EMAILS` in the backend environment, register the intended administrator account, then run `npm run admin:promote -- admin@example.com` from `backend`. Sign in through the frontend; admins are directed to `/admin`. The admin frontend calls only the protected `/api/admin` routes. Keep `JWT_SECRET`, `MONGO_URI`, and the allowlist private. No payment provider is configured, so payout execution remains disabled.

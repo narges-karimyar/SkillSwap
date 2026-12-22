@@ -9,6 +9,8 @@ import Register from "./Components/Pages/Auth/Register";
 import ExchangeDetails from "./Components/Pages/ExchangeDetails/ExchangeDetails";
 import ProfileDashboard from "./Components/shared/Profildashbord";
 import HowItWorks from "./Components/Pages/HowItWorks/HowItWorks";
+import AdminLayout from "./Components/Admin/AdminLayout";
+import AdminPage from "./Components/Admin/AdminPage";
 
 function SiteLayout() {
   return (
@@ -36,6 +38,17 @@ function App() {
         <Route path="/signup" element={<Register />} />
 
         <Route path="/profile/*" element={<ProfileDashboard />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminPage />} />
+          <Route path="users" element={<AdminPage />} />
+          <Route path="exchanges" element={<AdminPage />} />
+          <Route path="applications" element={<AdminPage />} />
+          <Route path="courses" element={<AdminPage />} />
+          <Route path="reports" element={<AdminPage />} />
+          <Route path="finance" element={<AdminPage />} />
+          <Route path="analytics" element={<AdminPage />} />
+          <Route path="activity" element={<AdminPage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

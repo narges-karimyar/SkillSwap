@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import DashboardPage from "../ProfilePages/DashboardPage";
 import MyMatchesPage from "../ProfilePages/MyMatchesPage";
 import FindPartnerPage from "../ProfilePages/FindPartnerPage";
@@ -12,6 +12,7 @@ import PortfolioPage from "../ProfilePages/PortfolioPage";
 import NotificationsPage from "../ProfilePages/NotificationsPage";
 import ReviewsPage from "../ProfilePages/ReviewsPage";
 import SettingsPage from "../ProfilePages/SettingsPage";
+import { apiRequest, getAuthToken } from "../../api/client";
 import {
   Bell,
   BookOpen,
@@ -20,6 +21,7 @@ import {
   Check,
   FolderOpen,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageCircle,
   Pencil,
@@ -49,6 +51,7 @@ const navigationItems = [
 ];
 
 export default function ProfileDashboard() {
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [profileImage, setProfileImage] = useState("");
   const [imageLoadedFor, setImageLoadedFor] = useState(null);
@@ -75,12 +78,27 @@ export default function ProfileDashboard() {
   const currentPath = location.pathname.replace(/\/+$/, "") || "/";
   const activeItem = navigationItems.find((item) => item.href === currentPath) || navigationItems[0];
 
+  function handleLogout() {
+    localStorage.removeItem("skillswapToken");
+    localStorage.removeItem("skillswapUser");
+    sessionStorage.removeItem("skillswapToken");
+    sessionStorage.removeItem("skillswapUser");
+    localStorage.removeItem("user");
+    window.dispatchEvent(new Event("skillswap-auth-changed"));
+    navigate("/");
+  }
+
   useEffect(() => {
     function loadProfile() {
       const savedUser =
         localStorage.getItem("skillswapUser") ||
         sessionStorage.getItem("skillswapUser");
-      setUser(savedUser ? JSON.parse(savedUser) : null);
+      try { setUser(savedUser ? JSON.parse(savedUser) : null); } catch { setUser(null); }
+      if (getAuthToken()) apiRequest("/api/users/me").then(({ user: freshUser }) => {
+        setUser(freshUser);
+        const storage = localStorage.getItem("skillswapToken") ? localStorage : sessionStorage;
+        storage.setItem("skillswapUser", JSON.stringify(freshUser));
+      }).catch(() => {});
     }
 
     loadProfile();
@@ -92,28 +110,48 @@ export default function ProfileDashboard() {
   const userKey = user?.id || user?.email || user?.name || "guest";
 
   useEffect(() => {
-    try {
-      const savedSkills = JSON.parse(
-        localStorage.getItem(`skillswapProfileSkills:${userKey}`) || "{}",
-      );
-      setSkillsKnown(Array.isArray(savedSkills.known) ? savedSkills.known : []);
-      setSkillsToLearn(
-        Array.isArray(savedSkills.toLearn) ? savedSkills.toLearn : [],
-      );
-      setExperience(
-        Array.isArray(savedSkills.experience) ? savedSkills.experience : [],
-      );
-      setPortfolio(
-        Array.isArray(savedSkills.portfolio) ? savedSkills.portfolio : [],
-      );
-    } catch {
-      setSkillsKnown([]);
-      setSkillsToLearn([]);
-      setExperience([]);
-      setPortfolio([]);
-    }
-    setSkillsLoadedFor(userKey);
+    let active = true;
+    const loadRemoteProfile = async () => {
+      if (getAuthToken()) {
+        try {
+          const { user: remoteUser } = await apiRequest("/api/users/me");
+          if (!active) return;
+          setSkillsKnown(remoteUser.skillsOffered || []);
+          setSkillsToLearn(remoteUser.skillsWanted || []);
+          setExperience(remoteUser.experience || []);
+          setPortfolio(remoteUser.portfolio || []);
+          if (remoteUser.profileImage) setProfileImage(remoteUser.profileImage);
+          setSkillsLoadedFor(userKey);
+          return;
+        } catch {
+          // Keep a locally saved copy available while the API is unreachable.
+        }
+      }
+      try {
+        const savedSkills = JSON.parse(localStorage.getItem(`skillswapProfileSkills:${userKey}`) || "{}");
+        if (!active) return;
+        setSkillsKnown(Array.isArray(savedSkills.known) ? savedSkills.known : []);
+        setSkillsToLearn(Array.isArray(savedSkills.toLearn) ? savedSkills.toLearn : []);
+        setExperience(Array.isArray(savedSkills.experience) ? savedSkills.experience : []);
+        setPortfolio(Array.isArray(savedSkills.portfolio) ? savedSkills.portfolio : []);
+      } catch {
+        if (active) { setSkillsKnown([]); setSkillsToLearn([]); setExperience([]); setPortfolio([]); }
+      }
+      if (active) setSkillsLoadedFor(userKey);
+    };
+    loadRemoteProfile();
+    return () => { active = false; };
   }, [userKey]);
+
+  /* local cache is retained for offline display; the API owns signed-in profiles. */
+  useEffect(() => {
+    if (skillsLoadedFor !== userKey) return;
+    localStorage.setItem(
+      `skillswapProfileSkills:${userKey}`,
+      JSON.stringify({ known: skillsKnown, toLearn: skillsToLearn, experience, portfolio }),
+    );
+    if (getAuthToken()) apiRequest("/api/users/me", { method: "PATCH", body: JSON.stringify({ skillsOffered: skillsKnown, skillsWanted: skillsToLearn, experience, portfolio }) }).catch(() => {});
+  }, [skillsKnown, skillsToLearn, experience, portfolio, skillsLoadedFor, userKey]);
 
   useEffect(() => {
     try {
@@ -130,29 +168,16 @@ export default function ProfileDashboard() {
       if (profileImage) localStorage.setItem(`skillswapProfileImage:${userKey}`, profileImage);
       else localStorage.removeItem(`skillswapProfileImage:${userKey}`);
     } catch {
-      // A large image can exceed browser storage. The current session still keeps it in memory.
+      // Keep the current image in memory if it is too large for local browser storage.
     }
+    window.dispatchEvent(new Event("skillswap-auth-changed"));
+    if (getAuthToken()) apiRequest("/api/users/me", { method: "PATCH", body: JSON.stringify({ profileImage }) }).then(({ user: savedUser }) => {
+      setUser(savedUser);
+      const storage = localStorage.getItem("skillswapToken") ? localStorage : sessionStorage;
+      storage.setItem("skillswapUser", JSON.stringify(savedUser));
+      window.dispatchEvent(new Event("skillswap-auth-changed"));
+    }).catch(() => {});
   }, [profileImage, imageLoadedFor, userKey]);
-
-  useEffect(() => {
-    if (skillsLoadedFor !== userKey) return;
-    localStorage.setItem(
-      `skillswapProfileSkills:${userKey}`,
-      JSON.stringify({
-        known: skillsKnown,
-        toLearn: skillsToLearn,
-        experience,
-        portfolio,
-      }),
-    );
-  }, [
-    skillsKnown,
-    skillsToLearn,
-    experience,
-    portfolio,
-    skillsLoadedFor,
-    userKey,
-  ]);
 
   function addSkill(event, value, setValue, skills, setSkills) {
     event.preventDefault();
@@ -202,7 +227,17 @@ export default function ProfileDashboard() {
   }
 
   function saveUserProfile(updates) {
-    const nextUser = { ...user, ...updates };
+    const apiUpdates = { ...updates };
+    if (Object.hasOwn(apiUpdates, "role")) {
+      apiUpdates.profession = apiUpdates.role;
+      delete apiUpdates.role;
+    }
+    if (getAuthToken()) apiRequest("/api/users/me", { method: "PATCH", body: JSON.stringify(apiUpdates) }).then(({ user: savedUser }) => {
+      setUser(savedUser);
+      const storage = localStorage.getItem("skillswapToken") ? localStorage : sessionStorage;
+      storage.setItem("skillswapUser", JSON.stringify(savedUser));
+    }).catch((error) => window.alert(error.message));
+    const nextUser = { ...user, ...apiUpdates };
     setUser(nextUser);
     const storage = localStorage.getItem("skillswapUser") ? localStorage : sessionStorage;
     storage.setItem("skillswapUser", JSON.stringify(nextUser));
@@ -242,7 +277,7 @@ export default function ProfileDashboard() {
             onClick={() => setMobileNavOpen(false)}
             className="absolute inset-0 bg-black/60"
           />
-          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-[#E3E5F2] bg-white p-5 text-[#29264A] shadow-2xl sm:p-6">
+          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col overflow-hidden border-r border-[#E3E5F2] bg-white p-5 text-[#29264A] shadow-2xl sm:p-6">
             <div className="mb-8 flex items-center justify-between">
                 <a
                 href="/"
@@ -263,7 +298,7 @@ export default function ProfileDashboard() {
             <p className="mb-4 text-xs uppercase tracking-widest text-[#9295A8]">
               Workspace
             </p>
-            <nav aria-label="Profile dashboard">
+            <nav aria-label="Profile dashboard" className="min-h-0 flex-1 overflow-y-auto pb-4">
               <ul className="space-y-2">
                 {navigationItems.map(({ label, href, icon: Icon }, index) => (
                   <li key={label}>
@@ -280,11 +315,12 @@ export default function ProfileDashboard() {
                 ))}
               </ul>
             </nav>
+            <button type="button" onClick={handleLogout} className="mt-auto flex w-full shrink-0 items-center gap-3 rounded-xl border-t border-[#E3E5F2] px-4 py-4 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50"><LogOut size={17} aria-hidden="true" />Log out</button>
           </aside>
         </div>
       )}
 
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E3E5F2] bg-white p-5 text-[#29264A] lg:flex xl:w-72 xl:p-6">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-hidden border-r border-[#E3E5F2] bg-white p-5 text-[#29264A] lg:flex xl:w-72 xl:p-6">
         <a href="/" className="mb-10 text-2xl font-bold tracking-tight">
           SkillSwap<span className="text-[#454CE5]">.</span>
         </a>
@@ -293,7 +329,7 @@ export default function ProfileDashboard() {
           Workspace
         </p>
 
-        <nav aria-label="Profile dashboard">
+        <nav aria-label="Profile dashboard" className="min-h-0 flex-1 overflow-y-auto pb-4">
           <ul className="space-y-2">
             {navigationItems.map(({ label, href, icon: Icon }, index) => (
               <li key={label}>
@@ -310,6 +346,7 @@ export default function ProfileDashboard() {
             ))}
           </ul>
         </nav>
+        <button type="button" onClick={handleLogout} className="mt-auto flex w-full shrink-0 items-center gap-3 rounded-xl border-t border-[#E3E5F2] px-4 py-4 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50"><LogOut size={17} aria-hidden="true" />Log out</button>
       </aside>
 
       <main
@@ -389,8 +426,8 @@ export default function ProfileDashboard() {
             <Route path="messages" element={<MessagesPage />} />
             <Route path="call-logs" element={<CallLogsPage />} />
             <Route path="skill-catalog" element={<SkillCatalogPage skillsKnown={skillsKnown} skillsToLearn={skillsToLearn} />} />
-            <Route path="experience" element={<ExperiencePage items={experience} />} />
-            <Route path="portfolio" element={<PortfolioPage items={portfolio} />} />
+            <Route path="experience" element={<ExperiencePage items={experience} onChange={setExperience} />} />
+            <Route path="portfolio" element={<PortfolioPage items={portfolio} onChange={setPortfolio} />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="reviews" element={<ReviewsPage />} />
             <Route path="settings" element={<SettingsPage />} />

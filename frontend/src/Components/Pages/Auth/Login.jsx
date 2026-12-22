@@ -31,7 +31,7 @@ export default function Login() {
       storage.setItem("skillswapToken", result.token);
       storage.setItem("skillswapUser", JSON.stringify(result.user));
       window.dispatchEvent(new Event("skillswap-auth-changed"));
-      navigate("/ExploreSkills", { replace: true });
+      navigate(result.user?.role === "admin" ? "/admin" : "/profile", { replace: true });
     } catch (error) {
       setErrorMessage(error.message);
     } finally {

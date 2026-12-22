@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell, KeyRound, Save, Settings, UserRound } from "lucide-react";
+import { apiRequest } from "../../api/client";
 
 const defaultPreferences = {
   theme: "light",
@@ -37,12 +38,18 @@ export default function SettingsPage() {
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   useEffect(() => {
+    let active = true;
     try {
       const saved = JSON.parse(localStorage.getItem(`skillswapSettings:${userKey}`) || "{}");
       setPreferences({ ...defaultPreferences, ...saved, theme: "light" });
     } catch {
       setPreferences(defaultPreferences);
     }
+    apiRequest("/api/users/me").then(({ user: savedUser }) => {
+      if (!active) return;
+      setPreferences((current) => ({ ...current, ...(savedUser.notificationPreferences || {}) }));
+    }).catch(() => {});
+    return () => { active = false; };
   }, [userKey]);
 
   function updatePreference(key, value) {
@@ -53,8 +60,10 @@ export default function SettingsPage() {
   function savePreferences(event) {
     event.preventDefault();
     localStorage.setItem(`skillswapSettings:${userKey}`, JSON.stringify(preferences));
-    window.dispatchEvent(new CustomEvent("skillswap-settings-changed", { detail: preferences }));
-    setSaveMessage("Your preferences have been saved.");
+    const { swapRequests, newMessages, newReviews, emailAlerts } = preferences;
+    apiRequest("/api/users/me", { method: "PATCH", body: JSON.stringify({ notificationPreferences: { swapRequests, newMessages, newReviews, emailAlerts } }) })
+      .then(() => { window.dispatchEvent(new CustomEvent("skillswap-settings-changed", { detail: preferences })); setSaveMessage("Your preferences have been saved."); })
+      .catch((error) => setSaveMessage(error.message));
   }
 
   async function changePassword(event) {
