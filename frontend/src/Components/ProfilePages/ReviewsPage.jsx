@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Star, Send } from "lucide-react";
 import ProfilePageFrame, { EmptyProfileState } from "./ProfilePageFrame";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+import { API_BASE_URL } from "../../api/config";
 const token = () => localStorage.getItem("skillswapToken") || sessionStorage.getItem("skillswapToken");
 
 function StarRating({ value, onChange, label }) {

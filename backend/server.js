@@ -67,6 +67,28 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+// Connect on demand so Vercel can initialize the function even when the
+// database is unavailable. The health endpoint remains independent of MongoDB.
+app.use("/api", async (req, res, next) => {
+  if (req.path === "/health") return next();
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      message: "Server configuration error: JWT_SECRET is missing.",
+    });
+  }
+
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    return res.status(503).json({
+      message: "Database is unavailable. Check the backend database configuration.",
+    });
+  }
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/exchanges", exchangeRoutes);
@@ -129,15 +151,6 @@ app.use((error, _req, res, _next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-
-if (!process.env.JWT_SECRET) {
-  throw new Error(
-    "JWT_SECRET is missing. Configure it in environment variables.",
-  );
-}
-
-// Connect to MongoDB before handling requests.
-await connectDB();
 
 // Start the local development server only.
 if (!process.env.VERCEL) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bell, KeyRound, Save, Settings, UserRound } from "lucide-react";
 import { apiRequest } from "../../api/client";
+import { API_BASE_URL } from "../../api/config";
 
 const defaultPreferences = {
   theme: "light",
@@ -84,8 +85,7 @@ export default function SettingsPage() {
     }
     setIsSavingPassword(true);
     try {
-      const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
-      const response = await fetch(`${baseUrl}/api/auth/password`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/password`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ currentPassword: passwords.currentPassword, newPassword: passwords.newPassword }),

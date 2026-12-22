@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Search, Send, ShieldCheck, UsersRound, X } from "lucide-react";
 import ProfilePageFrame from "./ProfilePageFrame";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+import { API_BASE_URL } from "../../api/config";
 const getToken = () => localStorage.getItem("skillswapToken") || sessionStorage.getItem("skillswapToken");
 const categories = ["All categories", "IT", "Arts", "Music", "Languages", "Cooking", "Sports", "Business", "Other"];
 

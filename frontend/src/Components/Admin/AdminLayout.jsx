@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Activity, BarChart3, BookOpen, ChevronRight, CreditCard, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, UserCheck, Repeat2, X } from "lucide-react";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+import { API_BASE_URL } from "../../api/config";
 export const adminRequest = async (path, options = {}) => {
   const token = localStorage.getItem("skillswapToken") || sessionStorage.getItem("skillswapToken");
   const response = await fetch(`${API_BASE_URL}/api/admin${path}`, {
