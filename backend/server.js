@@ -41,6 +41,7 @@ const allowedOrigins = new Set(
     .map((value) => value.trim())
     .filter(Boolean),
 );
+allowedOrigins.add("https://skill-swap-lake-sigma.vercel.app");
 
 if (process.env.NODE_ENV !== "production") {
   allowedOrigins.add("http://localhost:5173");
