@@ -20,7 +20,6 @@ const envConfig = dotenv.config({
   path: fileURLToPath(new URL("./.env", import.meta.url)),
 });
 
-// Fall back to the project file when a runner has an empty env var pre-defined.
 for (const key of [
   "MONGO_URI",
   "JWT_SECRET",
@@ -36,10 +35,13 @@ for (const key of [
 const app = express();
 app.disable("x-powered-by");
 
-const allowedOrigins = new Set((process.env.FRONTEND_ORIGIN || "http://localhost:5173")
-  .split(",")
-  .map((value) => value.trim())
-  .filter(Boolean));
+const allowedOrigins = new Set(
+  (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean),
+);
+
 if (process.env.NODE_ENV !== "production") {
   allowedOrigins.add("http://localhost:5173");
   allowedOrigins.add("http://127.0.0.1:5173");
@@ -48,8 +50,10 @@ if (process.env.NODE_ENV !== "production") {
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin))
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
+      }
+
       return callback(new Error("Origin is not allowed by CORS."));
     },
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
@@ -80,43 +84,67 @@ app.use("/api/admin", adminRoutes);
 app.use("/api", (_req, res) =>
   res.status(404).json({ message: "API route not found." }),
 );
+
 app.use((error, _req, res, _next) => {
-  if (error?.type === "entity.too.large")
-    return res
-      .status(413)
-      .json({
-        message:
-          "Request is too large. Use an image URL or a smaller profile image.",
-      });
-  if (error?.type === "entity.parse.failed")
-    return res
-      .status(400)
-      .json({ message: "Request body must contain valid JSON." });
-  if (error?.name === "CastError")
-    return res.status(400).json({ message: "Invalid resource identifier." });
-  if (error?.message === "Origin is not allowed by CORS.")
-    return res.status(403).json({ message: "Request origin is not allowed." });
-  if (error?.name === "ValidationError")
+  if (error?.type === "entity.too.large") {
+    return res.status(413).json({
+      message:
+        "Request is too large. Use an image URL or a smaller profile image.",
+    });
+  }
+
+  if (error?.type === "entity.parse.failed") {
+    return res.status(400).json({
+      message: "Request body must contain valid JSON.",
+    });
+  }
+
+  if (error?.name === "CastError") {
+    return res.status(400).json({
+      message: "Invalid resource identifier.",
+    });
+  }
+
+  if (error?.message === "Origin is not allowed by CORS.") {
+    return res.status(403).json({
+      message: "Request origin is not allowed.",
+    });
+  }
+
+  if (error?.name === "ValidationError") {
     return res.status(400).json({ message: error.message });
-  if (error?.code === 11000)
-    return res.status(409).json({ message: "That record already exists." });
+  }
+
+  if (error?.code === 11000) {
+    return res.status(409).json({
+      message: "That record already exists.",
+    });
+  }
+
   console.error("API error:", error.message);
-  return res.status(500).json({ message: "Server error. Please try again." });
+
+  return res.status(500).json({
+    message: "Server error. Please try again.",
+  });
 });
 
 const PORT = process.env.PORT || 5000;
 
 if (!process.env.JWT_SECRET) {
-  console.error("JWT_SECRET is missing. Add it to backend/.env.");
-  process.exit(1);
+  throw new Error(
+    "JWT_SECRET is missing. Configure it in environment variables.",
+  );
 }
 
-try {
-  await connectDB();
+// Connect to MongoDB before handling requests.
+await connectDB();
+
+// Start the local development server only.
+if (!process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });
-} catch (error) {
-  console.error(error.message);
-  process.exit(1);
 }
+
+// Export Express app for Vercel.
+export default app;
