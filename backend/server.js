@@ -39,10 +39,18 @@ const allowedOrigins = new Set(
   (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
     .split(",")
     .map((value) => value.trim())
-    .filter(Boolean),
+    .filter(Boolean)
+    .map((value) => {
+      try {
+        return new URL(value).origin;
+      } catch {
+        return value.replace(/\/+$/, "");
+      }
+    }),
 );
 allowedOrigins.add("https://skill-swap-lake-sigma.vercel.app");
 allowedOrigins.add("https://skill-swap-xuhe.vercel.app");
+allowedOrigins.add("https://skill-swap-two-navy.vercel.app");
 
 if (process.env.NODE_ENV !== "production") {
   allowedOrigins.add("http://localhost:5173");
